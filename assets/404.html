@@ -471,12 +471,13 @@ permalink: /404.html
       font-size: 0.76rem;
     }
     .term-404-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      justify-content: stretch;
     }
     .term-404-btn {
+      width: 100%;
       justify-content: center;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
     }
   }
 </style>
@@ -517,25 +518,17 @@ permalink: /404.html
             type="text"
             class="term-404-cli-input"
             id="term-404-cli"
+            maxlength="120"
             autocomplete="off"
             spellcheck="false"
             aria-label="Terminal command input"
-            placeholder="type 'help', 'ls', 'cd ~', 'whoami', 'theme'..."
+            placeholder="type 'help', 'ls', 'cd ~/write-ups/', 'whoami', 'theme'..."
           >
         </div>
 
         <div class="term-404-actions">
           <a href="{{ '/' | relative_url }}" class="term-404-btn">
-            <i class="fas fa-house" aria-hidden="true"></i> cd ~/write-ups/
-          </a>
-          <a href="{{ '/?type=flashcard' | relative_url }}" class="term-404-btn">
-            <i class="fas fa-layer-group" aria-hidden="true"></i> ls ~/flashcards
-          </a>
-          <a href="{{ '/?type=quiz' | relative_url }}" class="term-404-btn">
-            <i class="fas fa-circle-question" aria-hidden="true"></i> ls ~/quizzes
-          </a>
-          <a href="{{ '/about/' | relative_url }}" class="term-404-btn">
-            <i class="fas fa-user-secret" aria-hidden="true"></i> ~$ whoami
+            <i class="fas fa-terminal" aria-hidden="true"></i> cd ~/write-ups/
           </a>
         </div>
       </div>
@@ -550,13 +543,21 @@ permalink: /404.html
     var cliInput = document.getElementById('term-404-cli');
     var themeBtn = document.getElementById('term-404-theme-btn');
 
+    /* Strictly strip ASCII control bytes, zero-width/bidi override characters, and unsafe HTML chars */
+    function sanitizeCliText(str, maxLen) {
+      return String(str || '')
+        .replace(/[\x00-\x1f\x7f\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+        .trim()
+        .slice(0, maxLen || 120);
+    }
+
     var badPath = '/';
     try {
       badPath = decodeURIComponent(window.location.pathname || '/unknown');
     } catch (e) {
       badPath = window.location.pathname || '/unknown';
     }
-    var safePath = '~' + badPath.replace(/[<>"']/g, '');
+    var safePath = '~' + sanitizeCliText(badPath.replace(/[<>"'`$\\]/g, ''), 120);
     if (pathEl) pathEl.textContent = safePath;
 
     function currentMode() {
@@ -592,6 +593,9 @@ permalink: /404.html
 
     function appendLog(ts, lvlClass, lvlLabel, msg, msgClass) {
       if (!logBox) return;
+      while (logBox.children.length >= 60) {
+        logBox.removeChild(logBox.firstChild);
+      }
       var row = document.createElement('div');
       row.className = 't4-log-line';
 
@@ -614,12 +618,22 @@ permalink: /404.html
       logBox.scrollTop = logBox.scrollHeight;
     }
 
+    var EXACT_INDEX_PATHS = '~/write-ups/, ~/write-ups/categories/, ~/write-ups/tags/, ~/write-ups/flashcards/, ~/write-ups/quizzes/, whoami';
+    var ALLOW_ROUTES = {
+      home: '{{ "/" | relative_url }}',
+      categories: '{{ "/categories/" | relative_url }}',
+      tags: '{{ "/tags/" | relative_url }}',
+      flashcards: '{{ "/?type=flashcard" | relative_url }}',
+      quizzes: '{{ "/?type=quiz" | relative_url }}',
+      whoami: '{{ "/about/" | relative_url }}'
+    };
+
     var bootLogs = [
       { delay: 40,  ts: '0.004s', cls: 't4-lvl-sys',  lvl: '[SYS ]', msg: 'route_resolver::lookup("' + safePath + '")', mcls: '' },
-      { delay: 220, ts: '0.019s', cls: 't4-lvl-sys',  lvl: '[SCAN]', msg: 'probing ~/write-ups/, ~/flashcards/, ~/quizzes/, ~/categories/', mcls: '' },
+      { delay: 220, ts: '0.019s', cls: 't4-lvl-sys',  lvl: '[SCAN]', msg: 'probing ' + EXACT_INDEX_PATHS, mcls: '' },
       { delay: 410, ts: '0.036s', cls: 't4-lvl-warn', lvl: '[WARN]', msg: 'inode lookup returned null — route does not exist or moved', mcls: '' },
       { delay: 610, ts: '0.052s', cls: 't4-lvl-err',  lvl: '[ERR ]', msg: 'ENOENT: stat("' + safePath + '") -> HTTP 404 Not Found', mcls: 'is-err' },
-      { delay: 820, ts: '0.068s', cls: 't4-lvl-ok',   lvl: '[RDY ]', msg: 'Interactive recovery shell ready. Type "help" or choose a destination below.', mcls: 'is-ok' }
+      { delay: 820, ts: '0.068s', cls: 't4-lvl-ok',   lvl: '[RDY ]', msg: 'Interactive recovery shell ready. Type "help" or click cd ~/write-ups/ below.', mcls: 'is-ok' }
     ];
 
     bootLogs.forEach(function (item) {
@@ -631,7 +645,8 @@ permalink: /404.html
     if (cliInput) {
       cliInput.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter') return;
-        var raw = (cliInput.value || '').trim();
+        e.preventDefault();
+        var raw = sanitizeCliText(cliInput.value, 120);
         var cmd = raw.toLowerCase();
         cliInput.value = '';
         if (!raw) return;
@@ -639,18 +654,22 @@ permalink: /404.html
         appendLog('shell ', 't4-lvl-ok', '~$', raw, '');
 
         if (cmd === 'help' || cmd === '?') {
-          appendLog('help  ', 't4-lvl-sys', '[INFO]', 'Commands: cd ~ | home | flashcards | quizzes | whoami | theme | clear', '');
+          appendLog('help  ', 't4-lvl-sys', '[INFO]', 'Commands: cd ~/write-ups/ | ls | ls ~/write-ups/categories/ | ls ~/write-ups/tags/ | ls ~/write-ups/flashcards/ | ls ~/write-ups/quizzes/ | whoami | theme | clear', '');
         } else if (cmd === 'ls') {
-          appendLog('ls    ', 't4-lvl-sys', '[DIR ]', 'write-ups/   flashcards/   quizzes/   categories/   tags/   about/', '');
-        } else if (cmd === 'cd ~' || cmd === 'cd' || cmd === 'home' || cmd === 'cd ~/write-ups/' || cmd === 'exit') {
+          appendLog('ls    ', 't4-lvl-sys', '[DIR ]', EXACT_INDEX_PATHS, '');
+        } else if (cmd === 'cd ~' || cmd === 'cd' || cmd === 'home' || cmd === 'cd ~/write-ups' || cmd === 'cd ~/write-ups/' || cmd === 'exit') {
           appendLog('nav   ', 't4-lvl-ok', '[ OK ]', 'Navigating to ~/write-ups/...', 'is-ok');
-          window.location.href = '{{ "/" | relative_url }}';
-        } else if (cmd === 'flashcards' || cmd === 'ls ~/flashcards') {
-          window.location.href = '{{ "/?type=flashcard" | relative_url }}';
-        } else if (cmd === 'quizzes' || cmd === 'ls ~/quizzes') {
-          window.location.href = '{{ "/?type=quiz" | relative_url }}';
-        } else if (cmd === 'whoami' || cmd === 'about') {
-          window.location.href = '{{ "/about/" | relative_url }}';
+          window.location.assign(ALLOW_ROUTES.home);
+        } else if (cmd === 'ls ~/write-ups/categories' || cmd === 'ls ~/write-ups/categories/' || cmd === 'cd ~/write-ups/categories' || cmd === 'cd ~/write-ups/categories/') {
+          window.location.assign(ALLOW_ROUTES.categories);
+        } else if (cmd === 'ls ~/write-ups/tags' || cmd === 'ls ~/write-ups/tags/' || cmd === 'cd ~/write-ups/tags' || cmd === 'cd ~/write-ups/tags/') {
+          window.location.assign(ALLOW_ROUTES.tags);
+        } else if (cmd === 'ls ~/write-ups/flashcards' || cmd === 'ls ~/write-ups/flashcards/' || cmd === 'cd ~/write-ups/flashcards' || cmd === 'cd ~/write-ups/flashcards/') {
+          window.location.assign(ALLOW_ROUTES.flashcards);
+        } else if (cmd === 'ls ~/write-ups/quizzes' || cmd === 'ls ~/write-ups/quizzes/' || cmd === 'cd ~/write-ups/quizzes' || cmd === 'cd ~/write-ups/quizzes/') {
+          window.location.assign(ALLOW_ROUTES.quizzes);
+        } else if (cmd === 'whoami' || cmd === '~$ whoami') {
+          window.location.assign(ALLOW_ROUTES.whoami);
         } else if (cmd === 'theme') {
           toggleTheme();
           appendLog('theme ', 't4-lvl-ok', '[ OK ]', 'Switched theme to ' + currentMode(), 'is-ok');

@@ -72,8 +72,24 @@
     });
   }
 
+  function sanitizeQueryInput(str) {
+    return String(str || '')
+      .replace(/[\x00-\x1f\x7f\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+      .trim()
+      .slice(0, 160);
+  }
+
+  function formatFindPattern(q) {
+    return sanitizeQueryInput(q).replace(/["'`$\\]/g, '');
+  }
+
   function makeHighlightRegex(tokens) {
-    var valid = (tokens || []).filter(function (t) { return t.length >= 1; });
+    var seen = {};
+    var valid = (tokens || []).filter(function (t) {
+      if (!t || t.length < 1 || t.length > 64 || seen[t]) return false;
+      seen[t] = true;
+      return true;
+    }).slice(0, 8);
     if (!valid.length) return null;
     valid.sort(function (a, b) { return b.length - a.length; });
     return new RegExp('(' + valid.map(escapeRegex).join('|') + ')', 'gi');
@@ -146,7 +162,7 @@
       breadcrumb.setAttribute('data-base-cmd', cmdEl.textContent || 'ls ~/write-ups/');
     }
 
-    var safeQ = query.replace(/"/g, '');
+    var safeQ = formatFindPattern(query);
     cmdEl.textContent = 'find ~/write-ups/ -iname "*' + safeQ + '*"';
 
     if (!matchesEl) {
@@ -296,6 +312,7 @@
       if (!input || !results) return;
       if (input.getAttribute('data-term-search-bound')) return;
       input.setAttribute('data-term-search-bound', '1');
+      input.setAttribute('maxlength', '160');
 
       if (searchBox && !searchBox.querySelector('.term-search-kbd')) {
         var kbd = document.createElement('kbd');
@@ -341,7 +358,7 @@
       document.body.classList.remove('has-search-pagination');
 
       function renderSearch() {
-        var q = (input.value || '').trim();
+        var q = sanitizeQueryInput(input.value);
         if (searchBox) searchBox.classList.toggle('has-query', q.length > 0);
 
         if (!q) {
@@ -353,10 +370,10 @@
         }
 
         fetchFullSearchContent(function () {
-          if ((input.value || '').trim() === q) renderSearch();
+          if (sanitizeQueryInput(input.value) === q) renderSearch();
         });
 
-        var tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+        var tokens = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
         var regex = makeHighlightRegex(tokens);
         var postsData = readJsonScript('sidebar-posts-data', []);
         var bodyMap = searchJsonCache || {};
@@ -387,12 +404,13 @@
         mobileMeta.appendChild(mRight);
 
         if (!scored.length) {
+          var cleanFind = formatFindPattern(q);
           var existingEmpty = results.querySelector('.term-search-empty-term');
           if (existingEmpty) {
             var qNode = existingEmpty.querySelector('.empty-query-val');
             if (qNode) qNode.textContent = q;
             var qLogNode = existingEmpty.querySelector('.empty-log-query');
-            if (qLogNode) qLogNode.textContent = 'pattern="' + q.replace(/"/g, '') + '" -> 0 hits in titles, tags, categories, body';
+            if (qLogNode) qLogNode.textContent = 'find ~/write-ups/ -iname "*' + cleanFind + '*" -> 0 matches';
             return;
           }
 
@@ -411,7 +429,7 @@
               '<span class="empty-dots" aria-hidden="true">' +
                 '<span class="d-r"></span><span class="d-y"></span><span class="d-g"></span>' +
               '</span>' +
-              '<span class="empty-tty">tty2 — grep_index — exit 1</span>' +
+              '<span class="empty-tty">tty2 — find ~/write-ups/ — exit 1</span>' +
             '</div>' +
             '<span class="empty-status-pill">' +
               '<span class="empty-pulse-dot" aria-hidden="true"></span>' +
@@ -441,7 +459,7 @@
           msgLine.appendChild(document.createTextNode('"'));
           var hintSub = document.createElement('p');
           hintSub.className = 'term-search-empty-hint';
-          hintSub.textContent = 'Full-text grep returned 0 matching write-ups, flashcards, or quizzes.';
+          hintSub.textContent = 'find ~/write-ups/ returned 0 matching write-ups, flashcards, or quizzes.';
           heroMeta.appendChild(msgLine);
           heroMeta.appendChild(hintSub);
 
@@ -451,12 +469,12 @@
           var logBox = document.createElement('div');
           logBox.className = 'term-empty-log-box';
           logBox.innerHTML =
-            '<div class="e-log-line is-1"><span class="e-ts">[0.003s]</span><span class="e-lvl-sys">[GREP]</span><span class="e-msg">scanning ~/write-ups/, ~/flashcards/, ~/quizzes/</span></div>' +
+            '<div class="e-log-line is-1"><span class="e-ts">[0.003s]</span><span class="e-lvl-sys">[FIND]</span><span class="e-msg">scanning ~/write-ups/, ~/write-ups/categories/, ~/write-ups/tags/, ~/write-ups/flashcards/, ~/write-ups/quizzes/, whoami</span></div>' +
             '<div class="e-log-line is-2"><span class="e-ts">[0.017s]</span><span class="e-lvl-warn">[EXEC]</span><span class="e-msg empty-log-query"></span></div>' +
             '<div class="e-log-line is-3"><span class="e-ts">[0.031s]</span><span class="e-lvl-err">[ERR ]</span><span class="e-msg is-err">exit status 1 — index exhausted without matches</span></div>' +
-            '<div class="e-log-line is-4"><span class="e-ts">[0.045s]</span><span class="e-lvl-ok">[HINT]</span><span class="e-msg is-ok">Reset search or jump to an indexed section below.</span></div>';
+            '<div class="e-log-line is-4"><span class="e-ts">[0.045s]</span><span class="e-lvl-ok">[HINT]</span><span class="e-msg is-ok">Adjust your query above or return to ~/write-ups/ below.</span></div>';
           var logQueryEl = logBox.querySelector('.empty-log-query');
-          if (logQueryEl) logQueryEl.textContent = 'pattern="' + q.replace(/"/g, '') + '" -> 0 hits in titles, tags, categories, body';
+          if (logQueryEl) logQueryEl.textContent = 'find ~/write-ups/ -iname "*' + cleanFind + '*" -> 0 matches';
 
           var cliFooter = document.createElement('div');
           cliFooter.className = 'term-empty-cli-footer';
@@ -465,55 +483,20 @@
           promptLine.className = 'term-empty-prompt-line';
           promptLine.innerHTML =
             '<span class="e-user">0xCyNj4X@CyberSec:~$</span>' +
-            '<span class="e-cmd-hint">edit search above, press [esc] clear, or pick a route</span>' +
+            '<span class="e-cmd-hint">edit search above, press [esc] clear, or run cd ~/write-ups/</span>' +
             '<span class="empty-cursor" aria-hidden="true"></span>';
 
           var suggRow = document.createElement('div');
           suggRow.className = 'term-search-empty-suggestions';
 
-          var resetBtn = document.createElement('button');
-          resetBtn.type = 'button';
-          resetBtn.className = 'term-search-sugg-chip is-primary';
-          resetBtn.innerHTML = '<i class="fas fa-rotate-left" aria-hidden="true"></i> Reset search';
-          resetBtn.addEventListener('click', function () {
+          var homeBtn = document.createElement('button');
+          homeBtn.type = 'button';
+          homeBtn.className = 'term-search-sugg-chip';
+          homeBtn.innerHTML = '<i class="fas fa-terminal" aria-hidden="true"></i><span>cd ~/write-ups/</span>';
+          homeBtn.addEventListener('click', function () {
             clearSearch(true);
           });
-          suggRow.appendChild(resetBtn);
-
-          var hasQuizzes = postsData.some(function (p) { return p.kind === 'quiz'; });
-          var hasFlashcards = postsData.some(function (p) { return p.kind === 'flashcard'; });
-          if (hasFlashcards) {
-            var fcLink = document.createElement('a');
-            fcLink.href = '/?type=flashcard';
-            fcLink.className = 'term-search-sugg-chip';
-            fcLink.innerHTML = '<i class="fas fa-layer-group" aria-hidden="true"></i><span>Flashcards</span>';
-            suggRow.appendChild(fcLink);
-          }
-          if (hasQuizzes) {
-            var qzLink = document.createElement('a');
-            qzLink.href = '/?type=quiz';
-            qzLink.className = 'term-search-sugg-chip';
-            qzLink.innerHTML = '<i class="fas fa-circle-question" aria-hidden="true"></i><span>Quizzes</span>';
-            suggRow.appendChild(qzLink);
-          }
-
-          var seenCats = {};
-          var siteJson = readJsonScript('sidebar-categories-data', { categories: [] });
-          var siteCats = (Array.isArray(siteJson.categories) ? siteJson.categories.slice() : []).sort(function (a, b) {
-            return (Number(b.count) || 0) - (Number(a.count) || 0);
-          });
-          siteCats.slice(0, 3).forEach(function (cat) {
-            if (!cat || !cat.name || !cat.url) return;
-            var key = String(cat.name).toLowerCase();
-            if (seenCats[key]) return;
-            seenCats[key] = true;
-            var catA = document.createElement('a');
-            catA.href = cat.url;
-            catA.className = 'term-search-sugg-chip';
-            catA.innerHTML = '<i class="far fa-folder fa-fw" aria-hidden="true"></i>';
-            catA.appendChild(document.createTextNode(cat.name));
-            suggRow.appendChild(catA);
-          });
+          suggRow.appendChild(homeBtn);
 
           cliFooter.appendChild(promptLine);
           cliFooter.appendChild(suggRow);

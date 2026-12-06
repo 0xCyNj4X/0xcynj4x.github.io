@@ -619,9 +619,12 @@
       } else {
         try {
           var qParams = new URLSearchParams(window.location.search);
-          var qCat = qParams.get('category');
-          var qTag = qParams.get('tag');
-          var qType = (qParams.get('type') || '').toLowerCase();
+          var cleanParam = function (v) {
+            return String(v || '').replace(/[\x00-\x1f\x7f\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim().slice(0, 100);
+          };
+          var qCat = cleanParam(qParams.get('category'));
+          var qTag = cleanParam(qParams.get('tag'));
+          var qType = cleanParam(qParams.get('type')).toLowerCase();
           if (qCat) {
             cmd = 'ls ~/write-ups/categories/"' + qCat + '"/';
             mobileTitle = 'Category: ' + qCat;
@@ -853,14 +856,17 @@
     var filterVal = null;
     try {
       var qParams = new URLSearchParams(window.location.search);
+      var cleanQ = function (v) {
+        return String(v || '').replace(/[\x00-\x1f\x7f\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim().slice(0, 100);
+      };
       if (qParams.get('category')) {
         filterKind = 'categories';
-        filterVal = qParams.get('category');
+        filterVal = cleanQ(qParams.get('category'));
       } else if (qParams.get('tag')) {
         filterKind = 'tags';
-        filterVal = qParams.get('tag');
+        filterVal = cleanQ(qParams.get('tag'));
       } else if (qParams.get('type')) {
-        var rawType = String(qParams.get('type')).toLowerCase();
+        var rawType = cleanQ(qParams.get('type')).toLowerCase();
         filterKind = 'kind';
         filterVal = (rawType === 'quizzes' || rawType === 'quiz') ? 'quiz'
           : ((rawType === 'flashcards' || rawType === 'flashcard') ? 'flashcard' : rawType);
