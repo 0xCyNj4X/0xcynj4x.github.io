@@ -1,39 +1,46 @@
-# Chirpy Starter
+# 0xCyNj4X_Write-Ups
 
-[![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)][gem]&nbsp;
-[![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+Personal cybersecurity knowledge base, SOC triage write-ups, interactive flashcards, and scenario-based quizzes built with Jekyll and managed through Pages CMS.
 
-A minimal, ready-to-use template for creating a blog with the [**Chirpy**][chirpy] Jekyll theme. Get up and running in minutes with all critical files pre-configured.
+## Overview
 
-## Why This Starter Exists
+- **Write-Ups (`_posts/`)**: Investigation notes, detection engineering walkthroughs, terminal codeblocks, callouts (`[tip]`, `[warning]`, `[note]`), inline/block spoilers (`%%...%%`), stateless checklists, and end-of-post read tracking.
+- **Flashcards (`_flashcards/`)**: Card decks rendered directly inside the unified write-up feed with 3D flip transitions and progress tracking.
+- **Quizzes (`_quizzes/`)**: Single-choice and multi-select knowledge checks with instant per-option grading, inline explanations, and gated progression.
+- **Unified Search**: Full-content client-side search across titles, descriptions, categories, tags, and bodies via `search.json`, complete with animated terminal empty-state feedback.
+- **Custom Terminal UI**: Fullscreen boot splash on new visits, custom animated `/404.html` terminal page, dark/light themes, system theme default with cookie persistence (`cynj4x_theme`), and read-post card tracking (`cynj4x_read_posts`).
 
-When installing Chirpy through [RubyGems.org][gem], Jekyll can only read a subset of theme files (`_data`, `_layouts`, `_includes`, `_sass`, `assets`) and limited `_config.yml` options from the gem. As a result, users cannot enjoy the full out-of-the-box experience that Chirpy offers.
+## Repository Structure
 
-To unlock all features, the following files must be present in your Jekyll site:
-
-```shell
+```text
 .
-├── _config.yml
-├── _plugins
-├── _tabs
-└── index.html
+├── _config.yml          # Jekyll site & collection configuration
+├── _posts/              # Cybersecurity write-ups
+├── _flashcards/         # Interactive flashcard decks
+├── _quizzes/            # Single & multi-select quizzes
+├── _tabs/               # Standalone pages (About, Archives, Categories, Tags)
+├── _includes/           # Custom head, topbar, search loader, site data
+├── _layouts/            # Flashcard and quiz page layouts
+├── _plugins/            # Slug normalization and last-modified hooks
+├── assets/              # Stylesheets, client scripts, media, 404 terminal page
+└── .pages.yml           # Pages CMS content schemas and slash snippets
 ```
 
-This starter bundles those files from the latest **Chirpy** release along with a [CD][CD] workflow, so you can start writing immediately.
+## Local Development
 
-## Usage
+Run locally using Ruby + Bundler (or container runtime):
 
-Check out the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy/wiki).
+```bash
+bundle exec jekyll serve --host 127.0.0.1 --port 4000 --livereload
+```
 
-## Contributing
+Build & validate HTML/links:
 
-This repository is automatically updated with new releases from the theme repository. If you encounter any issues or want to contribute to its improvement, please visit the [theme repository][chirpy] to provide feedback.
+```bash
+bundle exec jekyll build -d _site
+bundle exec htmlproofer _site --disable-external --ignore-urls "/^http:\/\/127.0.0.1/,/^http:\/\/0.0.0.0/,/^http:\/\/localhost/"
+```
 
-## License
+## Deployment
 
-This work is published under [MIT][mit] License.
-
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+Pushes to `main` trigger the GitHub Actions workflow in `.github/workflows/pages-deploy.yml`, which builds the production bundle, validates links with `htmlproofer`, and deploys to GitHub Pages.
