@@ -9,46 +9,6 @@
 
 {% include site-data.html %}
 
-<style id="term-splash-boot-css">
-  #term-splash,
-  #term-splash * {
-    font-family: 'JetBrains Mono', monospace !important;
-  }
-
-  #term-splash {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483000;
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-    margin: 0;
-    background: #0a0d0c;
-    color: #d1d5db;
-    opacity: 1;
-    transition: opacity 0.28s ease, visibility 0.28s ease;
-  }
-
-  @media (prefers-color-scheme: light) {
-    html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #term-splash {
-      background: #f6f8f7;
-      color: #1f2937;
-    }
-  }
-
-  html[data-mode="light"] #term-splash,
-  html[data-bs-theme="light"] #term-splash {
-    background: #f6f8f7;
-    color: #1f2937;
-  }
-
-  #term-splash.is-done {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-</style>
-
 <link rel="stylesheet" href="{{ '/assets/css/theme-base.css' | relative_url }}?v={{ asset_v }}">
 <link rel="stylesheet" href="{{ '/assets/css/layout-chrome.css' | relative_url }}?v={{ asset_v }}">
 <link rel="stylesheet" href="{{ '/assets/css/dashboard.css' | relative_url }}?v={{ asset_v }}">

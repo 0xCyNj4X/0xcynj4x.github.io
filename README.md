@@ -8,7 +8,7 @@ Personal cybersecurity knowledge base, SOC triage write-ups, interactive flashca
 - **Flashcards (`_flashcards/`)**: Card decks rendered directly inside the unified write-up feed with 3D flip transitions and progress tracking.
 - **Quizzes (`_quizzes/`)**: Single-choice and multi-select knowledge checks with instant per-option grading, inline explanations, and gated progression.
 - **Unified Search**: Full-content client-side search across titles, descriptions, categories, tags, and bodies via `search.json`, complete with animated terminal empty-state feedback.
-- **Custom Terminal UI**: Fullscreen boot splash on new visits, custom animated `/404.html` terminal page, dark/light themes, system theme default with cookie persistence (`cynj4x_theme`), and read-post card tracking (`cynj4x_read_posts`).
+- **Custom Terminal UI**: Custom animated `/404.html` terminal page, dark/light themes, system theme default with cookie persistence (`cynj4x_theme`), and read-post card tracking (`cynj4x_read_posts`).
 
 ## Repository Structure
 
