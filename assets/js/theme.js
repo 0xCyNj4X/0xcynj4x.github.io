@@ -190,7 +190,7 @@
 
     function scheduleDismiss() {
       var elapsed = Date.now() - bootStart;
-      var minShowMs = 2100;
+      var minShowMs = 3950;
       var wait = Math.max(0, minShowMs - elapsed);
       setTimeout(dismissSplash, wait);
     }
@@ -198,7 +198,75 @@
     if (document.readyState === 'complete') scheduleDismiss();
     else window.addEventListener('load', scheduleDismiss);
 
-    setTimeout(dismissSplash, 2800);
+    setTimeout(dismissSplash, 4800);
+  })();
+
+  /* Persistent completed-post tracker stored in cynj4x_read_posts cookie */
+  (function initReadCookieTracker() {
+    var READ_COOKIE = 'cynj4x_read_posts';
+
+    function normalizePath(p) {
+      try {
+        var u = new URL(p || '/', window.location.origin);
+        return decodeURIComponent(u.pathname || '/').replace(/\/+$/, '') || '/';
+      } catch (e) {
+        return String(p || '/').replace(/\/+$/, '') || '/';
+      }
+    }
+
+    function hashPath(p) {
+      var str = normalizePath(p);
+      var h = 0x811c9dc5;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+      }
+      return h.toString(36);
+    }
+
+    function readCookieMap() {
+      var map = {};
+      try {
+        var parts = (document.cookie || '').split(';');
+        for (var i = 0; i < parts.length; i++) {
+          var kv = parts[i].trim().split('=');
+          if (kv[0] === READ_COOKIE) {
+            var raw = decodeURIComponent(kv.slice(1).join('='));
+            raw.split(',').forEach(function (tok) {
+              var t = tok.trim();
+              if (t) map[t] = true;
+            });
+          }
+        }
+      } catch (e) {}
+      return map;
+    }
+
+    function writeCookieMap(map) {
+      try {
+        var list = Object.keys(map);
+        /* Keep cookie well under 4KB browser limit */
+        if (list.length > 350) list = list.slice(list.length - 350);
+        document.cookie = READ_COOKIE + '=' + encodeURIComponent(list.join(',')) + '; path=/; max-age=31536000; SameSite=Lax';
+      } catch (e) {}
+    }
+
+    window.CyNj4xReadTracker = {
+      markRead: function (url) {
+        if (!url) return;
+        var map = readCookieMap();
+        var key = hashPath(url);
+        if (!map[key]) {
+          map[key] = true;
+          writeCookieMap(map);
+        }
+      },
+      isRead: function (url) {
+        if (!url) return false;
+        var map = readCookieMap();
+        return Boolean(map[hashPath(url)]);
+      }
+    };
   })();
 
   function mountThemeToggle() {

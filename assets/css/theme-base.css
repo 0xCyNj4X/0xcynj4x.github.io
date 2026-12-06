@@ -538,14 +538,14 @@ code,
   animation: term-splash-step 0.18s ease forwards;
 }
 
-.term-splash-line.is-1 { animation-delay: 0.08s; }
-.term-splash-line.is-2 { animation-delay: 0.24s; }
-.term-splash-line.is-3 { animation-delay: 0.42s; }
-.term-splash-line.is-4 { animation-delay: 0.62s; }
-.term-splash-line.is-5 { animation-delay: 0.82s; }
-.term-splash-line.is-6 { animation-delay: 1.04s; }
-.term-splash-line.is-7 { animation-delay: 1.26s; }
-.term-splash-line.is-8 { animation-delay: 1.48s; color: var(--t-accent); font-weight: 600; }
+.term-splash-line.is-1 { animation-delay: 0.14s; }
+.term-splash-line.is-2 { animation-delay: 0.50s; }
+.term-splash-line.is-3 { animation-delay: 0.88s; }
+.term-splash-line.is-4 { animation-delay: 1.28s; }
+.term-splash-line.is-5 { animation-delay: 1.70s; }
+.term-splash-line.is-6 { animation-delay: 2.14s; }
+.term-splash-line.is-7 { animation-delay: 2.60s; }
+.term-splash-line.is-8 { animation-delay: 3.08s; color: var(--t-accent); font-weight: 600; }
 
 .term-splash-line .ok {
   color: var(--t-accent);
@@ -581,7 +581,7 @@ code,
   width: 100%;
   transform-origin: left center;
   background: linear-gradient(90deg, var(--t-accent), var(--t-accent-hover));
-  animation: term-splash-load 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: term-splash-load 3.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes term-splash-step {

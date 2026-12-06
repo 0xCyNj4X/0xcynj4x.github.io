@@ -1,0 +1,459 @@
+---
+layout: page
+title: "404: File Not Found"
+permalink: /404.html
+---
+
+<style>
+  main > article.px-1 > h1.dynamic-title {
+    display: none !important;
+  }
+
+  .term-404-wrap {
+    --err-fg: #f87171;
+    --err-soft: rgba(248, 113, 113, 0.12);
+    --err-border: rgba(248, 113, 113, 0.32);
+    --term-404-surface: var(--t-surface, #0e1311);
+    --term-404-header-bg: var(--t-bg, #0a0d0c);
+    --term-404-scan: rgba(0, 0, 0, 0.16);
+    position: relative;
+    overflow: hidden;
+    background-color: var(--term-404-surface);
+    border: 1px solid var(--t-accent-border, #1c2923);
+    border-radius: 10px;
+    padding: 0;
+    margin: 0.75rem 0 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.65;
+    box-shadow: var(--t-img-shadow, 0 0 24px rgba(74, 222, 128, 0.08));
+    transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  @media (prefers-color-scheme: light) {
+    html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-404-wrap {
+      --err-fg: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.09);
+      --err-border: rgba(220, 38, 38, 0.32);
+      --term-404-scan: rgba(15, 23, 20, 0.035);
+    }
+  }
+
+  html[data-mode="light"] .term-404-wrap,
+  html[data-bs-theme="light"] .term-404-wrap {
+    --err-fg: #dc2626;
+    --err-soft: rgba(220, 38, 38, 0.09);
+    --err-border: rgba(220, 38, 38, 0.32);
+    --term-404-scan: rgba(15, 23, 20, 0.035);
+  }
+
+  #matrix-404 {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.14;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .term-404-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      var(--term-404-scan) 3px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .term-404-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .term-404-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.72rem 1.15rem;
+    background-color: var(--term-404-header-bg);
+    border-bottom: 1px solid var(--t-border, #1c2923);
+    font-size: 0.8rem;
+    color: var(--t-text-muted, #6b7f75);
+  }
+
+  .term-404-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+  }
+
+  .term-404-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .term-404-dot.dot-r {
+    background-color: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
+    animation: pulse-404-dot 1.8s ease-in-out infinite;
+  }
+
+  .term-404-dot.dot-y {
+    background-color: #eab308;
+    opacity: 0.78;
+  }
+
+  .term-404-dot.dot-g {
+    background-color: var(--t-accent, #4ade80);
+    opacity: 0.65;
+  }
+
+  .term-404-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.14rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--err-border);
+    background-color: var(--err-soft);
+    color: var(--err-fg);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .term-404-body {
+    padding: 1.35rem 1.5rem 1.65rem;
+  }
+
+  @keyframes pulse-404-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.92); }
+  }
+
+  .term-404-ascii {
+    color: var(--t-accent, #4ade80);
+    font-size: clamp(0.58rem, 1.85vw, 0.96rem);
+    line-height: 1.15;
+    margin: 0.2rem 0 1.25rem;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    overflow-x: auto;
+    text-shadow: 0 0 12px var(--t-accent-glow, rgba(74, 222, 128, 0.3));
+    animation: glitch-404 3.4s infinite;
+  }
+
+  @keyframes glitch-404 {
+    0%, 91%, 100% {
+      transform: translate(0, 0);
+      text-shadow: 0 0 12px var(--t-accent-glow, rgba(74, 222, 128, 0.3));
+    }
+    93% {
+      transform: translate(-2px, 1px);
+      text-shadow: -2px 0 var(--err-fg), 2px 0 #38bdf8;
+    }
+    95% {
+      transform: translate(2px, -1px);
+      text-shadow: 2px 0 var(--err-fg), -2px 0 var(--t-accent, #4ade80);
+    }
+    97% {
+      transform: translate(-1px, 0);
+      text-shadow: 0 0 14px var(--t-accent-glow, rgba(74, 222, 128, 0.45));
+    }
+  }
+
+  .term-404-line {
+    margin: 0.45rem 0;
+    font-size: 0.92rem;
+    color: var(--t-text-strong, #e5e7eb);
+    word-break: break-word;
+  }
+
+  .term-404-user {
+    color: var(--t-accent, #4ade80);
+    font-weight: 700;
+  }
+
+  .term-404-tilde {
+    color: var(--t-accent-hover, #86efac);
+  }
+
+  .term-404-scan {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0.75rem 0;
+    font-size: 0.8rem;
+    color: var(--t-text-muted, #6b7f75);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .term-404-scan-track {
+    position: relative;
+    flex: 0 1 200px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--t-tag-bg, rgba(128, 128, 128, 0.16));
+    overflow: hidden;
+  }
+
+  .term-404-scan-fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: linear-gradient(90deg, var(--t-accent, #4ade80), var(--err-fg));
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .term-404-scan.term-404-show .term-404-scan-fill {
+    transform: scaleX(1);
+  }
+
+  .term-404-err {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 0.72rem;
+    border-radius: 6px;
+    background-color: var(--err-soft);
+    border: 1px solid var(--err-border);
+    color: var(--err-fg);
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .term-404-muted {
+    color: var(--t-text-muted, #6b7f75);
+    font-size: 0.86rem;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.3s ease 0.08s, transform 0.3s ease 0.08s;
+  }
+
+  .term-404-show {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  .term-404-cursor {
+    display: inline-block;
+    width: 0.52rem;
+    height: 1.08em;
+    background-color: var(--t-accent, #4ade80);
+    margin-left: 0.25rem;
+    vertical-align: text-bottom;
+    animation: blink-404 0.9s step-end infinite;
+  }
+
+  @keyframes blink-404 {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .term-404-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .term-404-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.52rem 0.95rem;
+    background-color: var(--t-bg, #0a0d0c);
+    border: 1px solid var(--t-accent-border, #1c2923);
+    border-radius: 6px;
+    color: var(--t-accent, #4ade80) !important;
+    text-decoration: none !important;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  }
+
+  .term-404-btn:hover {
+    border-color: var(--t-accent, #4ade80);
+    background-color: var(--t-accent-soft, rgba(74, 222, 128, 0.08));
+    box-shadow: 0 0 14px var(--t-accent-glow, rgba(74, 222, 128, 0.2));
+    transform: translateY(-2px);
+    color: var(--t-accent-hover, #86efac) !important;
+  }
+
+  .term-404-btn::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  @media (max-width: 575.98px) {
+    .term-404-header {
+      padding: 0.65rem 0.9rem;
+      font-size: 0.74rem;
+    }
+    .term-404-body {
+      padding: 1rem 1rem 1.25rem;
+    }
+    .term-404-actions {
+      flex-direction: column;
+    }
+    .term-404-btn {
+      justify-content: center;
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="term-404-wrap" role="region" aria-label="404 Not Found Terminal">
+  <canvas id="matrix-404" aria-hidden="true"></canvas>
+
+  <div class="term-404-inner">
+    <div class="term-404-header">
+      <div style="display:flex;align-items:center;gap:0.65rem;min-width:0;">
+        <span class="term-404-dots" aria-hidden="true">
+          <span class="term-404-dot dot-r"></span>
+          <span class="term-404-dot dot-y"></span>
+          <span class="term-404-dot dot-g"></span>
+        </span>
+        <span class="text-truncate">bash — 0xCyNj4X@CyberSec</span>
+      </div>
+      <span class="term-404-status-badge">[ENOENT :: 404]</span>
+    </div>
+
+    <div class="term-404-body">
+      <pre class="term-404-ascii" aria-hidden="true">
+  ██╗  ██╗ ██████╗ ██╗  ██╗
+  ██║  ██║██╔═████╗██║  ██║
+  ███████║██║██╔██║███████║
+  ╚════██║████╔╝██║╚════██║
+       ██║╚██████╔╝     ██║
+       ╚═╝ ╚═════╝      ╚═╝
+      </pre>
+
+      <div class="term-404-line">
+        <span class="term-404-user">0xCyNj4X@CyberSec</span>:<span class="term-404-tilde">~</span>$
+        <span id="term-404-cmd"></span><span class="term-404-cursor" aria-hidden="true"></span>
+      </div>
+
+      <div class="term-404-scan" id="term-404-scan">
+        <span>[probe]</span>
+        <div class="term-404-scan-track"><div class="term-404-scan-fill"></div></div>
+        <span>scanning ~/write-ups/ ...</span>
+      </div>
+
+      <div class="term-404-line term-404-err" id="term-404-err-msg"></div>
+
+      <div class="term-404-line term-404-muted" id="term-404-sub">
+        [exit status: 404] — Target node not found in ~/write-ups/, or the path has moved.
+      </div>
+
+      <div class="term-404-actions" id="term-404-actions">
+        <a href="{{ '/' | relative_url }}" class="term-404-btn"><i class="fas fa-terminal"></i> cd ~/write-ups/</a>
+        <a href="{{ '/about/' | relative_url }}" class="term-404-btn"><i class="fas fa-user-secret"></i> ~$ whoami</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var badPath = '/';
+    try {
+      badPath = decodeURIComponent(window.location.pathname || '/unknown');
+    } catch (e) {
+      badPath = window.location.pathname || '/unknown';
+    }
+
+    var fullCmd = 'cat ~' + badPath;
+    var cmdEl = document.getElementById('term-404-cmd');
+    var scanEl = document.getElementById('term-404-scan');
+    var errEl = document.getElementById('term-404-err-msg');
+    var subEl = document.getElementById('term-404-sub');
+    var actionsEl = document.getElementById('term-404-actions');
+
+    if (errEl) {
+      errEl.innerHTML = '<i class="fas fa-circle-xmark" aria-hidden="true"></i><span>cat: ~' +
+        badPath.replace(/[<>&"]/g, '') + ': No such file or directory</span>';
+    }
+
+    var idx = 0;
+    function typeChar() {
+      if (!cmdEl) return;
+      if (idx < fullCmd.length) {
+        cmdEl.textContent += fullCmd.charAt(idx);
+        idx++;
+        setTimeout(typeChar, 32);
+      } else {
+        if (scanEl) scanEl.classList.add('term-404-show');
+        setTimeout(function () {
+          if (errEl) errEl.classList.add('term-404-show');
+          if (subEl) subEl.classList.add('term-404-show');
+        }, 380);
+        setTimeout(function () {
+          if (actionsEl) actionsEl.classList.add('term-404-show');
+        }, 620);
+      }
+    }
+    typeChar();
+
+    var canvas = document.getElementById('matrix-404');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var chars = '0123456789ABCDEF$>_/\\';
+    var fontSize = 14;
+    var columns = 0;
+    var drops = [];
+
+    function isLightMode() {
+      var m = document.documentElement.getAttribute('data-mode') || document.documentElement.getAttribute('data-bs-theme');
+      return m === 'light' || (!m && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    }
+
+    function resizeCanvas() {
+      if (!canvas.parentElement) return;
+      canvas.width = canvas.parentElement.offsetWidth || 600;
+      canvas.height = canvas.parentElement.offsetHeight || 320;
+      columns = Math.max(1, Math.floor(canvas.width / fontSize));
+      drops = [];
+      for (var c = 0; c < columns; c++) drops.push(Math.floor(Math.random() * 14));
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    setInterval(function () {
+      var light = isLightMode();
+      ctx.fillStyle = light ? 'rgba(246, 248, 247, 0.16)' : 'rgba(14, 19, 17, 0.14)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = light ? '#15803d' : '#4ade80';
+      ctx.font = fontSize + 'px "JetBrains Mono", monospace';
+
+      for (var i = 0; i < drops.length; i++) {
+        var ch = chars.charAt(Math.floor(Math.random() * chars.length));
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }, 55);
+  })();
+</script>

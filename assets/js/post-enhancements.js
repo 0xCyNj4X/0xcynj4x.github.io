@@ -642,6 +642,9 @@
       window.removeEventListener('scroll', checkScrollEnd);
       window.removeEventListener('touchend', checkScrollEnd);
       window.removeEventListener('resize', checkScrollEnd);
+      if (window.CyNj4xReadTracker) {
+        window.CyNj4xReadTracker.markRead(window.location.pathname);
+      }
       launchConfetti();
     }
 

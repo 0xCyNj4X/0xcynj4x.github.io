@@ -501,16 +501,276 @@ body.has-search-pagination #search-result-wrapper {
   }
 }
 
-#search-results > p.term-search-empty {
+#search-results > p.term-search-empty,
+.term-search-empty-term {
+  --t-err: #f87171;
+  --t-err-bg: rgba(248, 113, 113, 0.11);
+  --t-err-border: rgba(248, 113, 113, 0.32);
   width: 100% !important;
-  margin: 0.5rem 0 !important;
-  padding: 1.85rem 1.25rem !important;
-  text-align: center !important;
+  margin: 0.65rem 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--t-border) !important;
   background-color: var(--t-surface) !important;
-  border: 2px dotted var(--t-accent-border) !important;
-  border-radius: 8px !important;
-  color: var(--t-text-muted) !important;
-  font-size: 0.88rem !important;
+  box-shadow: var(--t-img-shadow) !important;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-search-empty-term {
+    --t-err: #dc2626;
+    --t-err-bg: rgba(220, 38, 38, 0.08);
+    --t-err-border: rgba(220, 38, 38, 0.3);
+  }
+}
+
+html[data-mode="light"] .term-search-empty-term,
+html[data-bs-theme="light"] .term-search-empty-term {
+  --t-err: #dc2626;
+  --t-err-bg: rgba(220, 38, 38, 0.08);
+  --t-err-border: rgba(220, 38, 38, 0.3);
+}
+
+.term-search-empty-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background-color: var(--t-bg);
+  border-bottom: 1px solid var(--t-border);
+  font-size: 0.78rem;
+  color: var(--t-text-muted);
+}
+
+.term-search-empty-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.term-search-empty-title > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.term-search-empty-bar .empty-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
+}
+
+.term-search-empty-bar .empty-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.term-search-empty-bar .dot-r {
+  background: #ef4444;
+  animation: termEmptyPulse 1.6s ease-in-out infinite;
+}
+.term-search-empty-bar .dot-y { background: #eab308; opacity: 0.78; }
+.term-search-empty-bar .dot-g { background: var(--t-accent); opacity: 0.6; }
+
+.term-search-empty-status {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--t-err-border);
+  background-color: var(--t-err-bg);
+  color: var(--t-err);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.term-search-empty-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.term-search-empty-cmd {
+  font-size: 0.88rem;
+  color: var(--t-text-strong);
+  word-break: break-word;
+}
+
+.term-search-empty-cmd .empty-user {
+  color: var(--t-accent);
+  font-weight: 700;
+}
+
+.term-search-empty-cmd .empty-cursor {
+  display: inline-block;
+  width: 0.48rem;
+  height: 1.02em;
+  margin-left: 0.25rem;
+  vertical-align: text-bottom;
+  background-color: var(--t-accent);
+  animation: termEmptyBlink 0.9s step-end infinite;
+}
+
+.term-search-empty-scan {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.76rem;
+  color: var(--t-text-muted);
+}
+
+.term-search-empty-scan .empty-scan-track {
+  position: relative;
+  flex: 0 1 180px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--t-tag-bg);
+  overflow: hidden;
+}
+
+.term-search-empty-scan .empty-scan-bar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: linear-gradient(90deg, var(--t-accent), var(--t-err));
+  transform-origin: left center;
+  animation: termEmptyScan 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.term-search-empty-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.58rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--t-err-border);
+  background-color: var(--t-err-bg);
+  color: var(--t-err);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: termEmptyReveal 0.22s ease 0.16s forwards;
+}
+
+.term-search-empty-err i {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.term-search-empty-actions {
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: termEmptyReveal 0.22s ease 0.24s forwards;
+}
+
+.term-search-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 6px;
+  border: 1px solid var(--t-accent-border);
+  background-color: var(--t-bg);
+  color: var(--t-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.term-search-empty-btn:hover {
+  border-color: var(--t-accent);
+  background-color: var(--t-accent-soft);
+  color: var(--t-accent-hover);
+  box-shadow: 0 0 10px var(--t-accent-glow);
+}
+
+@keyframes termEmptyPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes termEmptyBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes termEmptyScan {
+  from { transform: scaleX(0.05); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes termEmptyReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Completed / Read search note cards turn neutral grey cleanly */
+.term-search-note-card.is-read-completed {
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  background-color: rgba(148, 163, 184, 0.08) !important;
+  box-shadow: none !important;
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+
+.term-search-note-card.is-read-completed:hover {
+  border-color: rgba(148, 163, 184, 0.48) !important;
+  box-shadow: none !important;
+  opacity: 0.88;
+}
+
+.term-search-note-card.is-read-completed .term-search-note-title,
+.term-search-note-card.is-read-completed:hover .term-search-note-title,
+.term-search-note-card.is-read-completed .card-cat-pill,
+.term-search-note-card.is-read-completed .card-tag-pill,
+.term-search-note-card.is-read-completed .term-search-note-meta i,
+.term-search-note-card.is-read-completed .card-title-pin {
+  color: #9ca3af !important;
+}
+
+.term-search-note-card.is-read-completed .card-cat-pill,
+.term-search-note-card.is-read-completed .card-tag-pill {
+  background-color: rgba(148, 163, 184, 0.12) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-search-note-card.is-read-completed {
+    background-color: #eef0f2 !important;
+    border-color: #cbd2d9 !important;
+  }
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-search-note-card.is-read-completed .term-search-note-title,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-search-note-card.is-read-completed .card-cat-pill,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-search-note-card.is-read-completed .card-tag-pill,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-search-note-card.is-read-completed .term-search-note-meta i {
+    color: #525860 !important;
+  }
+}
+
+html[data-mode="light"] .term-search-note-card.is-read-completed,
+html[data-bs-theme="light"] .term-search-note-card.is-read-completed {
+  background-color: #eef0f2 !important;
+  border-color: #cbd2d9 !important;
+}
+
+html[data-mode="light"] .term-search-note-card.is-read-completed .term-search-note-title,
+html[data-bs-theme="light"] .term-search-note-card.is-read-completed .term-search-note-title,
+html[data-mode="light"] .term-search-note-card.is-read-completed .card-cat-pill,
+html[data-bs-theme="light"] .term-search-note-card.is-read-completed .card-cat-pill,
+html[data-mode="light"] .term-search-note-card.is-read-completed .card-tag-pill,
+html[data-bs-theme="light"] .term-search-note-card.is-read-completed .card-tag-pill,
+html[data-mode="light"] .term-search-note-card.is-read-completed .term-search-note-meta i,
+html[data-bs-theme="light"] .term-search-note-card.is-read-completed .term-search-note-meta i {
+  color: #525860 !important;
 }
 
 .term-search-hit {

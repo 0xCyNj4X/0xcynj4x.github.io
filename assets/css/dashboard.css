@@ -628,3 +628,92 @@ nav[aria-label="Page Navigation"] .pagination {
   color: var(--t-text-muted) !important;
   cursor: default;
 }
+
+/* Completed Reading Cards: entire card turns neutral grey */
+#post-list .card-wrapper.is-read-completed {
+  background-color: rgba(148, 163, 184, 0.08) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  box-shadow: none !important;
+  filter: grayscale(1);
+  opacity: 0.7;
+  transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, filter 0.2s ease;
+}
+
+#post-list .card-wrapper.is-read-completed::before,
+#post-list .card-wrapper.is-read-completed::after {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+#post-list .card-wrapper.is-read-completed:hover,
+#post-list .card-wrapper.is-read-completed:active,
+#post-list .card-wrapper.is-read-completed.is-touch-active {
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 0.86;
+}
+
+#post-list .card-wrapper.is-read-completed .card-body .card-title,
+#post-list .card-wrapper.is-read-completed:hover .card-body .card-title,
+#post-list .card-wrapper.is-read-completed .card-body .card-title .card-title-pin,
+#post-list .card-wrapper.is-read-completed .post-meta,
+#post-list .card-wrapper.is-read-completed .post-meta i,
+#post-list .card-wrapper.is-read-completed .card-cat-pill,
+#post-list .card-wrapper.is-read-completed .card-tag-pill {
+  color: #9ca3af !important;
+}
+
+#post-list .card-wrapper.is-read-completed .card-cat-pill,
+#post-list .card-wrapper.is-read-completed .card-tag-pill,
+#post-list .card-wrapper.is-read-completed:hover .card-cat-pill,
+#post-list .card-wrapper.is-read-completed:hover .card-tag-pill,
+#post-list .card-wrapper.is-read-completed .card-kind-badge {
+  background-color: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #9ca3af !important;
+  box-shadow: none !important;
+}
+
+#post-list .card-wrapper.is-read-completed .card-text.content p {
+  color: #9ca3af !important;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed {
+    background-color: #ebedef !important;
+    border-color: #cbd2d9 !important;
+  }
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed .card-body .card-title,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed .post-meta,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed .post-meta i,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed .card-cat-pill,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed .card-tag-pill,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed .card-kind-badge,
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) #post-list .card-wrapper.is-read-completed .card-text.content p {
+    color: #525860 !important;
+  }
+}
+
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed {
+  background-color: #ebedef !important;
+  border-color: #cbd2d9 !important;
+}
+
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed .card-body .card-title,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed .card-body .card-title,
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed .post-meta,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed .post-meta,
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed .post-meta i,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed .post-meta i,
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed .card-cat-pill,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed .card-cat-pill,
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed .card-tag-pill,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed .card-tag-pill,
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed .card-kind-badge,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed .card-kind-badge,
+html[data-mode="light"] #post-list .card-wrapper.is-read-completed .card-text.content p,
+html[data-bs-theme="light"] #post-list .card-wrapper.is-read-completed .card-text.content p {
+  color: #525860 !important;
+}
