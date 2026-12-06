@@ -162,3 +162,9 @@ How had she been so wrong? All her instincts and intuition completely failed her
 \[ \] Initial baseline complete
 
 \[ \] Checklist item
+
+\[tip\]Helpful tip here\[/tip\]
+
+\[warning\]Important warning here\[/warning\]
+
+\[note\]Key note here\[/note\]
