@@ -74,17 +74,25 @@
     });
   }
 
-  function getPageBreadcrumbCommand() {
+  function getPageTocCommand() {
+    var cmd = '';
     var breadcrumb = document.getElementById('breadcrumb');
     if (breadcrumb) {
       var baseCmd = breadcrumb.getAttribute('data-base-cmd');
-      if (baseCmd && baseCmd.trim()) return baseCmd.trim();
-      var cmdNode = breadcrumb.querySelector('.term-prompt-cmd');
-      if (cmdNode && cmdNode.textContent.trim()) return cmdNode.textContent.trim();
+      if (baseCmd && baseCmd.trim()) cmd = baseCmd.trim();
+      else {
+        var cmdNode = breadcrumb.querySelector('.term-prompt-cmd');
+        if (cmdNode && cmdNode.textContent.trim()) cmd = cmdNode.textContent.trim();
+      }
     }
-    var h1 = document.querySelector('article:not(.card-wrapper) header h1');
-    var title = h1 ? h1.textContent.trim() : '';
-    return title ? ('cat ~/write-ups/"' + title + '"') : 'cat ~/write-ups/';
+    if (!cmd) {
+      var h1 = document.querySelector('article:not(.card-wrapper) header h1');
+      var title = h1 ? h1.textContent.trim() : '';
+      cmd = title ? ('cat ~/write-ups/"' + title + '"') : 'cat ~/write-ups';
+    }
+    cmd = cmd.replace(/\/+$/, '');
+    if (!/\/\.toc$/.test(cmd)) cmd += '/.toc';
+    return cmd;
   }
 
   function createTerminalCommandBar(count) {
@@ -104,7 +112,7 @@
 
     var text = document.createElement('span');
     text.className = 'toc-cmd-text';
-    text.textContent = getPageBreadcrumbCommand();
+    text.textContent = getPageTocCommand();
 
     left.appendChild(user);
     left.appendChild(sep);
@@ -343,7 +351,7 @@
 
       updateActiveHeading();
       document.querySelectorAll('.toc-cmd-text').forEach(function (el) {
-        el.textContent = getPageBreadcrumbCommand();
+        el.textContent = getPageTocCommand();
       });
     } catch (e) {
       console.error('TOC build error:', e);

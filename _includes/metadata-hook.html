@@ -10,19 +10,23 @@
 {% include site-data.html %}
 
 <style id="term-splash-boot-css">
+  #term-splash,
+  #term-splash * {
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
   #term-splash {
     position: fixed;
     inset: 0;
     z-index: 2147483000;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
     background: #0a0d0c;
     color: #d1d5db;
-    font-family: 'JetBrains Mono', monospace;
     opacity: 1;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
   }
 
   @media (prefers-color-scheme: light) {

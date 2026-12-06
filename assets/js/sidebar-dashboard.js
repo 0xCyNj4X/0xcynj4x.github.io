@@ -647,7 +647,9 @@
 
       breadcrumb.setAttribute('data-base-cmd', cmd);
       breadcrumb.querySelector('.term-prompt-cmd').textContent = cmd;
-      document.querySelectorAll('.toc-cmd-text').forEach(function (el) { el.textContent = cmd; });
+      var tocCmd = cmd.replace(/\/+$/, '');
+      if (!/\/\.toc$/.test(tocCmd)) tocCmd += '/.toc';
+      document.querySelectorAll('.toc-cmd-text').forEach(function (el) { el.textContent = tocCmd; });
     } catch (e) {
       console.error('Terminal prompt error:', e);
     }

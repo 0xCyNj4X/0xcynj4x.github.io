@@ -368,7 +368,7 @@ html[data-bs-theme="light"] .card-kind-badge.is-flashcard {
 #post-list .card-meta-readtime[data-card-tip] {
   position: relative;
   z-index: 3;
-  cursor: help;
+  cursor: inherit !important;
 }
 
 #card-meta-tooltip {

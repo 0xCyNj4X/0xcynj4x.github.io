@@ -96,39 +96,69 @@
     }
   } catch (e) {}
 
-  /* Terminal boot splash overlay while assets & custom modules finish initializing */
+  /* Fullscreen terminal boot splash: runs ONLY on initial non-reload visit to site root '/' */
   (function initTerminalSplash() {
+    var path = '/';
+    var query = '';
+    try {
+      path = window.location.pathname || '/';
+      query = window.location.search || '';
+    } catch (e) {}
+
+    var isHomeRoot = (path === '/' || path === '/index.html') && !query;
+    if (!isHomeRoot) return;
+
+    /* Skip on browser page reload (F5 / Ctrl+R / Cmd+R) */
+    try {
+      var navEntries = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+      if (navEntries && navEntries.length && navEntries[0].type === 'reload') return;
+      if (window.performance && performance.navigation && performance.navigation.type === 1) return;
+    } catch (e) {}
+
+    /* Skip when navigating back/home from another internal page of the same site */
+    try {
+      if (document.referrer && new URL(document.referrer).origin === window.location.origin) return;
+    } catch (e) {}
+
     var bootStart = Date.now();
     var dismissed = false;
-    var routePath = '/';
-    try { routePath = window.location.pathname || '/'; } catch (e) {}
 
     var splash = document.createElement('div');
     splash.id = 'term-splash';
     splash.setAttribute('role', 'status');
-    splash.setAttribute('aria-label', 'Loading CyberSec Write-Ups');
+    splash.setAttribute('aria-label', "Loading 0xCyNj4X's Write-Ups Terminal");
     splash.innerHTML =
-      '<div class="term-splash-window">' +
+      '<div class="term-splash-screen">' +
         '<div class="term-splash-bar">' +
           '<span class="term-splash-dots">' +
             '<span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>' +
           '</span>' +
-          '<span class="term-splash-title">TERMINAL</span>' +
-          '<span class="term-splash-spacer" aria-hidden="true"></span>' +
+          '<span class="term-splash-title">0xCyNj4X@CyberSec</span>' +
+          '<span class="term-splash-spacer">[skip]</span>' +
         '</div>' +
         '<div class="term-splash-body">' +
+          '<div class="term-splash-banner">0xCyNj4X_Write-Ups :: SOC &amp; Threat Research Environment</div>' +
+          '<div class="term-splash-sub">Junior SOC Analyst Knowledge Base // Write-Ups, Flashcards &amp; Triage Drills</div>' +
           '<div class="term-splash-cmd">' +
             '<span class="cmd-user">0xCyNj4X@CyberSec</span>' +
-            '<span class="cmd-sep">:~$</span> ' +
-            '<span class="cmd-exec">./init_blog.sh --route "' + routePath.replace(/["<>]/g, '') + '"</span>' +
+            '<span class="cmd-sep">:~$</span>&nbsp;' +
+            '<span class="cmd-exec">./boot_writeups.sh --verify --mount-all</span>' +
             '<span class="term-splash-cursor" aria-hidden="true"></span>' +
           '</div>' +
           '<div class="term-splash-logs">' +
-            '<div class="term-splash-line is-1"><span class="ok">[OK]</span> Initializing CyberSec terminal workspace...</div>' +
-            '<div class="term-splash-line is-2"><span class="ok">[OK]</span> Loading write-ups, flashcards &amp; quiz modules...</div>' +
-            '<div class="term-splash-line is-3"><span class="ok">[OK]</span> Ready.</div>' +
+            '<div class="term-splash-line is-1"><span class="ok">[ OK ]</span> Booting CyberSec terminal UI kernel...</div>' +
+            '<div class="term-splash-line is-2"><span class="ok">[ OK ]</span> Loading JetBrains Mono typography &amp; active theme profile...</div>' +
+            '<div class="term-splash-line is-3"><span class="ok">[ OK ]</span> Verifying syntax highlighters &amp; codeblock terminal headers...</div>' +
+            '<div class="term-splash-line is-4"><span class="ok">[ OK ]</span> Mounting ~/write-ups/ posts, categories &amp; tag taxonomy...</div>' +
+            '<div class="term-splash-line is-5"><span class="ok">[ OK ]</span> Indexing interactive flashcards &amp; multi-select triage quizzes...</div>' +
+            '<div class="term-splash-line is-6"><span class="ok">[ OK ]</span> Building unified full-content search index...</div>' +
+            '<div class="term-splash-line is-7"><span class="ok">[ OK ]</span> Arming spoiler shields, callouts &amp; stateless checklists...</div>' +
+            '<div class="term-splash-line is-8"><span class="ok">[ OK ]</span> Workspace initialized. Entering ~/write-ups/...</div>' +
           '</div>' +
-          '<div class="term-splash-progress"><div class="term-splash-fill"></div></div>' +
+          '<div class="term-splash-progress-wrap">' +
+            '<div class="term-splash-progress-meta"><span>Initializing interactive session</span><span>100%</span></div>' +
+            '<div class="term-splash-progress"><div class="term-splash-fill"></div></div>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
@@ -140,12 +170,17 @@
       splash.classList.add('is-done');
       setTimeout(function () {
         if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
-      }, 280);
+      }, 300);
     }
+
+    splash.addEventListener('click', dismissSplash);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') dismissSplash();
+    }, { once: true });
 
     function scheduleDismiss() {
       var elapsed = Date.now() - bootStart;
-      var minShowMs = 420;
+      var minShowMs = 2100;
       var wait = Math.max(0, minShowMs - elapsed);
       setTimeout(dismissSplash, wait);
     }
@@ -153,8 +188,7 @@
     if (document.readyState === 'complete') scheduleDismiss();
     else window.addEventListener('load', scheduleDismiss);
 
-    /* Fail-safe ceiling so slow external CDN assets never stall page interaction */
-    setTimeout(dismissSplash, 1100);
+    setTimeout(dismissSplash, 2800);
   })();
 
   function mountThemeToggle() {
