@@ -347,9 +347,25 @@
   function prependKindBadge(titleEl, kind) {
     if (!titleEl || titleEl.querySelector('.card-kind-badge')) return;
     if (kind !== 'quiz' && kind !== 'flashcard') return;
+    var filterHref = kind === 'quiz' ? '/?type=quiz' : '/?type=flashcard';
     var badge = document.createElement('span');
     badge.className = 'card-kind-badge ' + (kind === 'quiz' ? 'is-quiz' : 'is-flashcard');
     badge.textContent = kind === 'quiz' ? 'QUIZ' : 'FLASHCARDS';
+    badge.setAttribute('role', 'button');
+    badge.setAttribute('tabindex', '0');
+    badge.setAttribute('aria-label', 'Filter ' + (kind === 'quiz' ? 'Quizzes' : 'Flashcards'));
+    badge.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.href = filterHref;
+    });
+    badge.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.href = filterHref;
+      }
+    });
     var pin = titleEl.querySelector('.card-title-pin');
     if (pin && pin.nextSibling) {
       titleEl.insertBefore(badge, pin.nextSibling);
@@ -550,10 +566,11 @@
       var mobileTitleEl = document.getElementById('topbar-title');
       var segments = currentPath.split('/').filter(Boolean);
       var aboutPath = siteData && siteData.aboutUrl ? normalizePath(siteData.aboutUrl) : '/about';
-      var isStudy = !!document.querySelector('article.study-article');
+      var studyArt = document.querySelector('article.study-article');
+      var studyType = studyArt ? studyArt.getAttribute('data-study-type') : '';
       var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
       var cmd = 'ls ~/write-ups/';
-      var mobileTitle = '';
+      var mobileTitle = "0xCyNj4X's_Write-Up's";
 
       if (isPost) {
         var titleEl = document.querySelector('article:not(.card-wrapper) header h1');
@@ -563,10 +580,16 @@
         }
         if (postCtx && postCtx.name && postCtx.kind) {
           cmd = 'cat ~/write-ups/' + postCtx.kind + '/"' + postCtx.name + '"/"' + postTitle + '"';
+        } else if (studyType === 'flashcard') {
+          cmd = 'cat ~/write-ups/flashcards/"' + postTitle + '"';
+          mobileTitle = 'Flashcard';
+        } else if (studyType === 'quiz') {
+          cmd = 'cat ~/write-ups/quizzes/"' + postTitle + '"';
+          mobileTitle = 'Quiz';
         } else {
           cmd = 'cat ~/write-ups/"' + postTitle + '"';
+          mobileTitle = "0xCyNj4X's_Write-Up's";
         }
-        if (!isStudy) mobileTitle = 'Write-Ups';
       } else if (currentPath === aboutPath) {
         cmd = 'whoami';
         mobileTitle = 'whoami';
@@ -586,22 +609,30 @@
           var qParams = new URLSearchParams(window.location.search);
           var qCat = qParams.get('category');
           var qTag = qParams.get('tag');
+          var qType = (qParams.get('type') || '').toLowerCase();
           if (qCat) {
             cmd = 'ls ~/write-ups/categories/"' + qCat + '"/';
             mobileTitle = 'Category: ' + qCat;
           } else if (qTag) {
             cmd = 'ls ~/write-ups/tags/"' + qTag + '"/';
             mobileTitle = 'Tags: #' + qTag;
+          } else if (qType === 'quiz' || qType === 'quizzes') {
+            cmd = 'ls ~/write-ups/quizzes/';
+            mobileTitle = 'Quizzes';
+          } else if (qType === 'flashcard' || qType === 'flashcards') {
+            cmd = 'ls ~/write-ups/flashcards/';
+            mobileTitle = 'Flashcards';
           } else {
-            mobileTitle = 'Write-Ups';
+            mobileTitle = "0xCyNj4X's_Write-Up's";
           }
         } catch (err) {
-          mobileTitle = 'Write-Ups';
+          mobileTitle = "0xCyNj4X's_Write-Up's";
         }
       }
 
       if (mobileTitleEl && mobileTitle) {
         mobileTitleEl.textContent = mobileTitle;
+        if (mobileTitleEl.tagName === 'A') mobileTitleEl.setAttribute('href', (siteData && siteData.homeUrl) || '/');
       }
 
       if (!breadcrumb) return;
@@ -616,6 +647,7 @@
 
       breadcrumb.setAttribute('data-base-cmd', cmd);
       breadcrumb.querySelector('.term-prompt-cmd').textContent = cmd;
+      document.querySelectorAll('.toc-cmd-text').forEach(function (el) { el.textContent = cmd; });
     } catch (e) {
       console.error('Terminal prompt error:', e);
     }
@@ -812,11 +844,19 @@
       } else if (qParams.get('tag')) {
         filterKind = 'tags';
         filterVal = qParams.get('tag');
+      } else if (qParams.get('type')) {
+        var rawType = String(qParams.get('type')).toLowerCase();
+        filterKind = 'kind';
+        filterVal = (rawType === 'quizzes' || rawType === 'quiz') ? 'quiz'
+          : ((rawType === 'flashcards' || rawType === 'flashcard') ? 'flashcard' : rawType);
       }
     } catch (e) {}
 
     var filtered = allPosts.filter(function (item) {
       if (!filterKind || !filterVal) return true;
+      if (filterKind === 'kind') {
+        return String(item.kind || '').toLowerCase() === String(filterVal).toLowerCase();
+      }
       var target = String(filterVal).toLowerCase();
       return Array.isArray(item[filterKind]) && item[filterKind].some(function (v) {
         return String(v).toLowerCase() === target;
@@ -939,7 +979,7 @@
           return a;
         }
 
-        list.appendChild(makeCatRow('All', data.total || 0, data.homeUrl || '/', isHomeOrPaginated && !/[?&](category|tag)=/.test(window.location.search)));
+        list.appendChild(makeCatRow('All', data.total || 0, data.homeUrl || '/', isHomeOrPaginated && !/[?&](category|tag|type)=/.test(window.location.search)));
 
         var catSeen = {};
         var cats = Array.isArray(data.categories) ? data.categories.slice() : [];

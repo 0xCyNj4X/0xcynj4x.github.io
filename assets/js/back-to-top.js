@@ -11,6 +11,7 @@
 
   function initBackToTopProgress() {
     try {
+      if (document.querySelector('.study-article')) return;
       var btn = document.getElementById('back-to-top');
       if (!btn) return;
 

@@ -192,8 +192,24 @@
     }
     if (post.kind === 'quiz' || post.kind === 'flashcard') {
       var kBadge = document.createElement('span');
+      var filterHref = post.kind === 'quiz' ? '/?type=quiz' : '/?type=flashcard';
       kBadge.className = 'card-kind-badge ' + (post.kind === 'quiz' ? 'is-quiz' : 'is-flashcard');
       kBadge.textContent = post.kind === 'quiz' ? 'QUIZ' : 'FLASHCARDS';
+      kBadge.setAttribute('role', 'button');
+      kBadge.setAttribute('tabindex', '0');
+      kBadge.setAttribute('aria-label', 'Filter ' + (post.kind === 'quiz' ? 'Quizzes' : 'Flashcards'));
+      kBadge.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.href = filterHref;
+      });
+      kBadge.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.href = filterHref;
+        }
+      });
       h2.appendChild(kBadge);
     }
     var titleText = document.createElement('span');

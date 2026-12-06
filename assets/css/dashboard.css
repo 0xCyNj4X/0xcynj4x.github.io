@@ -165,33 +165,77 @@
 }
 
 .card-kind-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.44rem;
-  margin-right: 0.48rem;
+  position: relative;
+  z-index: 3;
+  display: inline-block !important;
+  padding: 0.12rem 0.48rem;
+  margin-right: 0.5rem;
   border-radius: 4px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  line-height: 1.35;
+  line-height: 1.25 !important;
   text-transform: uppercase;
-  vertical-align: middle;
-  border: 1px solid var(--t-accent-border);
-  background-color: var(--t-accent-soft);
-  color: var(--t-accent);
+  vertical-align: 0.14em !important;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .card-kind-badge.is-quiz {
-  border-color: rgba(56, 189, 248, 0.45);
-  background-color: rgba(56, 189, 248, 0.11);
-  color: #38bdf8;
+  border: 1px solid rgba(250, 204, 21, 0.52);
+  background-color: rgba(250, 204, 21, 0.12);
+  color: #facc15;
+}
+
+.card-kind-badge.is-quiz:hover,
+.card-kind-badge.is-quiz:focus-visible {
+  background-color: rgba(250, 204, 21, 0.22);
+  border-color: #facc15;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.28);
+  outline: none;
 }
 
 .card-kind-badge.is-flashcard {
-  border-color: var(--t-accent-border);
-  background-color: var(--t-accent-med);
-  color: var(--t-accent);
+  border: 1px solid rgba(34, 211, 238, 0.52);
+  background-color: rgba(34, 211, 238, 0.12);
+  color: #22d3ee;
+}
+
+.card-kind-badge.is-flashcard:hover,
+.card-kind-badge.is-flashcard:focus-visible {
+  background-color: rgba(34, 211, 238, 0.22);
+  border-color: #22d3ee;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.28);
+  outline: none;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .card-kind-badge.is-quiz {
+    border-color: rgba(180, 83, 9, 0.45);
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #b45309;
+  }
+
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .card-kind-badge.is-flashcard {
+    border-color: rgba(3, 105, 161, 0.45);
+    background-color: rgba(14, 165, 233, 0.14);
+    color: #0369a1;
+  }
+}
+
+html[data-mode="light"] .card-kind-badge.is-quiz,
+html[data-bs-theme="light"] .card-kind-badge.is-quiz {
+  border-color: rgba(180, 83, 9, 0.45);
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+}
+
+html[data-mode="light"] .card-kind-badge.is-flashcard,
+html[data-bs-theme="light"] .card-kind-badge.is-flashcard {
+  border-color: rgba(3, 105, 161, 0.45);
+  background-color: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
 }
 
 #post-list .card-wrapper .card-text.content {

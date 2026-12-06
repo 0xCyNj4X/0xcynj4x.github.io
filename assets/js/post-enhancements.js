@@ -142,6 +142,57 @@
         }
       });
 
+      /* Pass 4: Convert inline [tip]...[/tip], [warning]...[/warning], [note]...[/note] and standalone [!TIP/WARNING/NOTE] callouts */
+      var CALLOUT_META = {
+        tip: { label: 'TIP', icon: 'fas fa-lightbulb' },
+        warning: { label: 'WARNING', icon: 'fas fa-triangle-exclamation' },
+        note: { label: 'NOTE', icon: 'fas fa-circle-info' }
+      };
+
+      content.querySelectorAll('p, li, td, th, blockquote').forEach(function (el) {
+        if (!el.isConnected) return;
+        var plain = getNonCodeText(el);
+        var hasInlineCallout = /\[(tip|warning|note)\][\s\S]+?\[\/\1\]/i.test(plain);
+        var blockMatch = el.tagName === 'P' ? plain.trim().match(/^\[!(TIP|WARNING|NOTE)\]\s*([\s\S]+)$/i) : null;
+        if (!hasInlineCallout && !blockMatch) return;
+
+        if (blockMatch && !hasInlineCallout) {
+          var kindB = blockMatch[1].toLowerCase();
+          var metaB = CALLOUT_META[kindB];
+          var bodyHtml = el.innerHTML.replace(/^\s*\[!(?:TIP|WARNING|NOTE)\]\s*/i, '');
+          var box = document.createElement('div');
+          box.className = 'term-callout-block term-callout-' + kindB;
+          box.innerHTML =
+            '<span class="term-callout-tag"><i class="' + metaB.icon + '" aria-hidden="true"></i> ' + metaB.label + '</span>' +
+            '<div class="term-callout-text">' + bodyHtml + '</div>';
+          el.replaceWith(box);
+          return;
+        }
+
+        var savedC = [];
+        var tmpC = el.cloneNode(true);
+        tmpC.querySelectorAll('code, pre, kbd, script, style, img, svg, .term-spoiler').forEach(function (node) {
+          var idx = savedC.length;
+          savedC.push(node.outerHTML);
+          node.parentNode.replaceChild(document.createTextNode('__CLTOKEN_' + idx + '__'), node);
+        });
+
+        var htmlC = tmpC.innerHTML;
+        var replacedC = htmlC.replace(/\[(tip|warning|note)\]([\s\S]+?)\[\/\1\]/gi, function (_, kindRaw, innerHtml) {
+          var kind = kindRaw.toLowerCase();
+          var meta = CALLOUT_META[kind];
+          if (!meta) return innerHtml;
+          return '<span class="term-callout-inline term-callout-' + kind + '">' +
+            '<span class="term-callout-tag"><i class="' + meta.icon + '" aria-hidden="true"></i> ' + meta.label + '</span>' +
+            '<span class="term-callout-text">' + innerHtml + '</span>' +
+          '</span>';
+        });
+
+        if (replacedC !== htmlC) {
+          el.innerHTML = replacedC.replace(/__CLTOKEN_(\d+)__/g, function (_, n) { return savedC[parseInt(n, 10)]; });
+        }
+      });
+
       content.addEventListener('click', function (e) {
         var hideBtn = e.target.closest('.term-spoiler-hide, .term-spoiler-inline-hide');
         if (hideBtn) {

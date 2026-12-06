@@ -113,19 +113,25 @@ content:
       - name: body
         label: Content
         type: rich-text
-        description: "Type / to insert a Checklist or Spoiler, or write [ ] Task and %%hidden text%% directly."
+        description: "Type / to insert a Checklist, Spoiler, or Inline Callout ([tip]..[/tip], [warning]..[/warning], [note]..[/note])."
         options:
           media: images
           snippets:
-            - label: Checklist
+            - label: "☑️ Checklist"
               source: "[ ] "
-            - label: Inline Spoiler
+            - label: "👁️ Inline Spoiler"
               source: "%%hidden text%%"
-            - label: Spoiler Block
+            - label: "📦 Spoiler Block"
               source: |
                 %%
                 Hidden content (supports multiple lines, paragraphs, lists, and images).
                 %%
+            - label: "💡 Inline Tip"
+              source: "[tip]Helpful tip here[/tip]"
+            - label: "⚠️ Inline Warning"
+              source: "[warning]Important warning here[/warning]"
+            - label: "📝 Inline Note"
+              source: "[note]Key note here[/note]"
 
   - name: flashcards
     label: Flashcards

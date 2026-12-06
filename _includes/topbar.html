@@ -44,18 +44,20 @@
       <i class="fas fa-bars fa-fw"></i>
     </button>
 
-    <div id="topbar-title">
-      {% if page.layout == 'home' %}
-        {{- site.data.locales[include.lang].title | default: site.title -}}
-      {% elsif page.layout == 'post' %}
-        Write-Ups
+    <a id="topbar-title" href="{{ '/' | relative_url }}">
+      {% if page.layout == 'home' or page.layout == 'post' %}
+        0xCyNj4X's_Write-Up's
       {% elsif page.collection == 'tabs' or page.layout == 'page' %}
         {%- capture tab_key -%}{{ page.url | split: '/' }}{%- endcapture -%}
-        {{- site.data.locales[include.lang].tabs[tab_key] | default: page.title -}}
+        {% if tab_key == 'about' %}whoami{% else %}{{- site.data.locales[include.lang].tabs[tab_key] | default: page.title -}}{% endif %}
+      {% elsif page.layout == 'flashcard' %}
+        Flashcard
+      {% elsif page.layout == 'quiz' %}
+        Quiz
       {% else %}
         {{- site.data.locales[include.lang].layout[page.layout] | default: page.layout | capitalize -}}
       {% endif %}
-    </div>
+    </a>
 
     <button type="button" id="search-trigger" class="btn btn-link" aria-label="Search">
       <i class="fas fa-search fa-fw"></i>

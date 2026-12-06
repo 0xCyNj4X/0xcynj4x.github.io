@@ -74,6 +74,19 @@
     });
   }
 
+  function getPageBreadcrumbCommand() {
+    var breadcrumb = document.getElementById('breadcrumb');
+    if (breadcrumb) {
+      var baseCmd = breadcrumb.getAttribute('data-base-cmd');
+      if (baseCmd && baseCmd.trim()) return baseCmd.trim();
+      var cmdNode = breadcrumb.querySelector('.term-prompt-cmd');
+      if (cmdNode && cmdNode.textContent.trim()) return cmdNode.textContent.trim();
+    }
+    var h1 = document.querySelector('article:not(.card-wrapper) header h1');
+    var title = h1 ? h1.textContent.trim() : '';
+    return title ? ('cat ~/write-ups/"' + title + '"') : 'cat ~/write-ups/';
+  }
+
   function createTerminalCommandBar(count) {
     var cmd = document.createElement('div');
     cmd.className = 'toc-terminal-cmd';
@@ -91,7 +104,7 @@
 
     var text = document.createElement('span');
     text.className = 'toc-cmd-text';
-    text.textContent = 'cat ~/.toc';
+    text.textContent = getPageBreadcrumbCommand();
 
     left.appendChild(user);
     left.appendChild(sep);
@@ -329,6 +342,9 @@
       }
 
       updateActiveHeading();
+      document.querySelectorAll('.toc-cmd-text').forEach(function (el) {
+        el.textContent = getPageBreadcrumbCommand();
+      });
     } catch (e) {
       console.error('TOC build error:', e);
     }

@@ -177,7 +177,7 @@ article:not(.card-wrapper) .content a.img-link + em {
   color: var(--t-text-muted) !important;
 }
 
-/* Main header preview image */
+/* Main header preview image (static, no hover zoom/glow) */
 article header .preview-img {
   display: block !important;
   width: 100% !important;
@@ -187,7 +187,7 @@ article header .preview-img {
   border-radius: 8px !important;
   overflow: hidden !important;
   box-shadow: var(--t-img-shadow) !important;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
+  transition: none !important;
 }
 
 article header .preview-img img {
@@ -197,18 +197,19 @@ article header .preview-img img {
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  transition: transform 0.28s ease !important;
+  transform: none !important;
+  transition: none !important;
 }
 
 article header .preview-img:hover,
 article header .preview-img:active {
-  border-color: var(--t-accent) !important;
-  box-shadow: 0 0 18px var(--t-accent-glow), var(--t-img-shadow) !important;
+  border-color: var(--t-accent-border) !important;
+  box-shadow: var(--t-img-shadow) !important;
 }
 
 article header .preview-img:hover img,
 article header .preview-img:active img {
-  transform: scale(1.015) !important;
+  transform: none !important;
 }
 
 /* Body blog images: centered, soft green border, subtle glow + zoom on hover */
@@ -218,7 +219,7 @@ article:not(.card-wrapper) .content p:has(> img:not(.emoji)) {
   margin: 1.6rem 0 !important;
 }
 
-/* Reset Chirpy's centered left:50% positioning separately so specificity never overrides hover states */
+/* Reset default centered left:50% positioning separately so specificity never overrides hover states */
 main p > a.popup:not(.normal):not(.left):not(.right) {
   position: static !important;
   left: auto !important;
@@ -470,8 +471,10 @@ article:not(.card-wrapper) .content .code-header button {
   background-color: var(--t-accent-soft) !important;
   border: 1px solid var(--t-accent-border) !important;
   border-radius: 4px !important;
-  width: 1.85rem !important;
-  height: 1.85rem !important;
+  width: 1.48rem !important;
+  height: 1.48rem !important;
+  padding: 0 !important;
+  font-size: 0.72rem !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -480,6 +483,7 @@ article:not(.card-wrapper) .content .code-header button {
 
 article:not(.card-wrapper) .content .code-header button i {
   color: inherit !important;
+  font-size: 0.72rem !important;
 }
 
 article:not(.card-wrapper) .content .code-header button:hover,
@@ -689,46 +693,20 @@ article:not(.card-wrapper) .content a:not(.img-link):not(.popup):not(.custom-toc
   background-color: var(--t-accent-hover);
 }
 
-/* Post tail: subtle terminal EOF separator; categories & tags moved into post hero header */
-.post-tail-wrapper .post-tail-bottom.d-flex,
-.post-tail-wrapper > .d-flex,
-.post-tail-wrapper > .post-tags {
+/* Post tail wrapper hidden (categories, tags moved to hero header, EOF removed) */
+.post-tail-wrapper {
   display: none !important;
 }
 
 #main-wrapper:has(.post-tail-wrapper) main,
 #main-wrapper:has(.post-tail-wrapper) main > article,
 article:not(.card-wrapper) .content {
-  margin-bottom: 0 !important;
+  margin-bottom: 1.5rem !important;
   padding-bottom: 0 !important;
 }
 
 article:not(.card-wrapper) .content > :last-child {
   margin-bottom: 0 !important;
-}
-
-.post-tail-wrapper {
-  position: relative;
-  margin-top: 1.65rem !important;
-  margin-bottom: 0.65rem !important;
-  padding-top: 0.85rem !important;
-  padding-bottom: 0 !important;
-  border-top: 1px dashed var(--t-border) !important;
-  border-bottom: none !important;
-}
-
-.post-tail-wrapper::before {
-  content: "[ EOF ]";
-  position: absolute;
-  top: -0.68em;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0 0.65rem;
-  background-color: var(--t-bg);
-  color: var(--t-text-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  opacity: 0.78;
 }
 
 .post-tail-wrapper .post-meta {
@@ -900,7 +878,7 @@ article:not(.card-wrapper) .content > :last-child {
   box-shadow: 0 0 12px var(--t-accent-glow) !important;
 }
 
-/* Remove Chirpy mobile top Content button (#toc-solo-trigger) and sticky #toc-bar cleanly;
+/* Remove mobile top Content button (#toc-solo-trigger) and sticky #toc-bar cleanly;
    #custom-floating-toc .toc-minimap opens #toc-popup cleanly on mobile & .toc-flyout on desktop */
 #toc-bar,
 #toc-solo-trigger {
@@ -1706,3 +1684,119 @@ article:not(.card-wrapper) .content .auto-img-caption {
   -webkit-hyphens: none !important;
   hyphens: none !important;
 }
+
+/* Inline & Standalone Terminal Callouts (Tip, Warning, Note) */
+.term-callout-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.38rem;
+  padding: 0.14em 0.58em;
+  margin: 0.08em 0.18em;
+  border-radius: 6px;
+  font-size: 0.92em;
+  line-height: 1.5;
+  vertical-align: baseline;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.term-callout-inline .term-callout-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.term-callout-inline .term-callout-text {
+  color: var(--t-text-strong);
+}
+
+.term-callout-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 1.15rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 8px;
+  background-color: var(--t-surface);
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.term-callout-block .term-callout-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.term-callout-block .term-callout-text {
+  color: var(--t-text-strong);
+  line-height: 1.6;
+}
+
+/* Tip: Emerald Green */
+.term-callout-tip {
+  border: 1px solid var(--t-accent-border);
+  border-left: 3.5px solid var(--t-accent);
+  background-color: var(--t-accent-soft);
+}
+.term-callout-tip .term-callout-tag { color: var(--t-accent); }
+.term-callout-tip:hover { box-shadow: 0 0 14px var(--t-accent-glow); }
+
+/* Warning: Cyber Amber / Gold */
+.term-callout-warning {
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-left: 3.5px solid #facc15;
+  background-color: rgba(250, 204, 21, 0.09);
+}
+.term-callout-warning .term-callout-tag { color: #facc15; }
+.term-callout-warning:hover { box-shadow: 0 0 14px rgba(250, 204, 21, 0.22); }
+
+/* Note: Cyber Cyan */
+.term-callout-note {
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-left: 3.5px solid #22d3ee;
+  background-color: rgba(34, 211, 238, 0.09);
+}
+.term-callout-note .term-callout-tag { color: #22d3ee; }
+.term-callout-note:hover { box-shadow: 0 0 14px rgba(34, 211, 238, 0.22); }
+
+@media (prefers-color-scheme: light) {
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-callout-warning {
+    border-color: rgba(180, 83, 9, 0.45);
+    border-left-color: #d97706;
+    background-color: rgba(245, 158, 11, 0.12);
+  }
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-callout-warning .term-callout-tag { color: #b45309; }
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-callout-note {
+    border-color: rgba(3, 105, 161, 0.45);
+    border-left-color: #0284c7;
+    background-color: rgba(14, 165, 233, 0.11);
+  }
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) .term-callout-note .term-callout-tag { color: #0369a1; }
+}
+
+html[data-mode="light"] .term-callout-warning,
+html[data-bs-theme="light"] .term-callout-warning {
+  border-color: rgba(180, 83, 9, 0.45);
+  border-left-color: #d97706;
+  background-color: rgba(245, 158, 11, 0.12);
+}
+html[data-mode="light"] .term-callout-warning .term-callout-tag,
+html[data-bs-theme="light"] .term-callout-warning .term-callout-tag { color: #b45309; }
+
+html[data-mode="light"] .term-callout-note,
+html[data-bs-theme="light"] .term-callout-note {
+  border-color: rgba(3, 105, 161, 0.45);
+  border-left-color: #0284c7;
+  background-color: rgba(14, 165, 233, 0.11);
+}
+html[data-mode="light"] .term-callout-note .term-callout-tag,
+html[data-bs-theme="light"] .term-callout-note .term-callout-tag { color: #0369a1; }

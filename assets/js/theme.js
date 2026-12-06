@@ -1,5 +1,7 @@
 (function () {
-  /* Unregister any legacy PWA service workers, caches, and stored state so refresh always resets to defaults */
+  var THEME_COOKIE = 'cynj4x_theme';
+
+  /* Clean legacy caches/localStorage/sessionStorage so only the explicit theme cookie persists */
   try {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -23,6 +25,42 @@
       sessionStorage.removeItem('cynj4x-archive-ctx');
     }
   } catch (e) {}
+
+  function getThemeCookie() {
+    try {
+      var parts = (document.cookie || '').split(';');
+      for (var i = 0; i < parts.length; i++) {
+        var kv = parts[i].trim().split('=');
+        if (kv[0] === THEME_COOKIE) {
+          var val = decodeURIComponent(kv.slice(1).join('='));
+          if (val === 'light' || val === 'dark') return val;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function setThemeCookie(mode) {
+    try {
+      document.cookie = THEME_COOKIE + '=' + encodeURIComponent(mode) + '; path=/; max-age=31536000; SameSite=Lax';
+    } catch (e) {}
+  }
+
+  function getSystemTheme() {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+    return 'dark';
+  }
+
+  function getInitialTheme() {
+    return getThemeCookie() || getSystemTheme();
+  }
+
+  function getCurrentTheme() {
+    var attr = document.documentElement.getAttribute('data-mode') || document.documentElement.getAttribute('data-bs-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+    return getInitialTheme();
+  }
+
   var SUN_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="12" cy="12" r="4"></circle>' +
@@ -32,19 +70,6 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
     '</svg>';
-
-  var manualOverride = false;
-
-  function getSystemTheme() {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
-    return 'dark';
-  }
-
-  function getCurrentTheme() {
-    var attr = document.documentElement.getAttribute('data-mode') || document.documentElement.getAttribute('data-bs-theme');
-    if (attr === 'light' || attr === 'dark') return attr;
-    return getSystemTheme();
-  }
 
   function applyTheme(mode) {
     document.documentElement.setAttribute('data-mode', mode);
@@ -58,18 +83,79 @@
     }
   }
 
-  applyTheme(getSystemTheme());
+  applyTheme(getInitialTheme());
 
   try {
     if (window.matchMedia) {
       var sysQuery = window.matchMedia('(prefers-color-scheme: light)');
       var onSysChange = function () {
-        if (!manualOverride) applyTheme(getSystemTheme());
+        if (!getThemeCookie()) applyTheme(getSystemTheme());
       };
       if (sysQuery.addEventListener) sysQuery.addEventListener('change', onSysChange);
       else if (sysQuery.addListener) sysQuery.addListener(onSysChange);
     }
   } catch (e) {}
+
+  /* Terminal boot splash overlay while assets & custom modules finish initializing */
+  (function initTerminalSplash() {
+    var bootStart = Date.now();
+    var dismissed = false;
+    var routePath = '/';
+    try { routePath = window.location.pathname || '/'; } catch (e) {}
+
+    var splash = document.createElement('div');
+    splash.id = 'term-splash';
+    splash.setAttribute('role', 'status');
+    splash.setAttribute('aria-label', 'Loading CyberSec Write-Ups');
+    splash.innerHTML =
+      '<div class="term-splash-window">' +
+        '<div class="term-splash-bar">' +
+          '<span class="term-splash-dots">' +
+            '<span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>' +
+          '</span>' +
+          '<span class="term-splash-title">TERMINAL</span>' +
+          '<span class="term-splash-spacer" aria-hidden="true"></span>' +
+        '</div>' +
+        '<div class="term-splash-body">' +
+          '<div class="term-splash-cmd">' +
+            '<span class="cmd-user">0xCyNj4X@CyberSec</span>' +
+            '<span class="cmd-sep">:~$</span> ' +
+            '<span class="cmd-exec">./init_blog.sh --route "' + routePath.replace(/["<>]/g, '') + '"</span>' +
+            '<span class="term-splash-cursor" aria-hidden="true"></span>' +
+          '</div>' +
+          '<div class="term-splash-logs">' +
+            '<div class="term-splash-line is-1"><span class="ok">[OK]</span> Initializing CyberSec terminal workspace...</div>' +
+            '<div class="term-splash-line is-2"><span class="ok">[OK]</span> Loading write-ups, flashcards &amp; quiz modules...</div>' +
+            '<div class="term-splash-line is-3"><span class="ok">[OK]</span> Ready.</div>' +
+          '</div>' +
+          '<div class="term-splash-progress"><div class="term-splash-fill"></div></div>' +
+        '</div>' +
+      '</div>';
+
+    document.documentElement.appendChild(splash);
+
+    function dismissSplash() {
+      if (dismissed) return;
+      dismissed = true;
+      splash.classList.add('is-done');
+      setTimeout(function () {
+        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 280);
+    }
+
+    function scheduleDismiss() {
+      var elapsed = Date.now() - bootStart;
+      var minShowMs = 420;
+      var wait = Math.max(0, minShowMs - elapsed);
+      setTimeout(dismissSplash, wait);
+    }
+
+    if (document.readyState === 'complete') scheduleDismiss();
+    else window.addEventListener('load', scheduleDismiss);
+
+    /* Fail-safe ceiling so slow external CDN assets never stall page interaction */
+    setTimeout(dismissSplash, 1100);
+  })();
 
   function mountThemeToggle() {
     try {
@@ -88,8 +174,9 @@
       }
 
       btn.addEventListener('click', function () {
-        manualOverride = true;
-        applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
+        var next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        setThemeCookie(next);
       });
 
       applyTheme(getCurrentTheme());
