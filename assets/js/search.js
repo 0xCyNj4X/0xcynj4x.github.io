@@ -391,6 +391,8 @@
           if (existingEmpty) {
             var qNode = existingEmpty.querySelector('.empty-query-val');
             if (qNode) qNode.textContent = q;
+            var qLogNode = existingEmpty.querySelector('.empty-log-query');
+            if (qLogNode) qLogNode.textContent = 'pattern="' + q.replace(/"/g, '') + '" -> 0 hits in titles, tags, categories, body';
             return;
           }
 
@@ -398,43 +400,73 @@
           var termEmpty = document.createElement('div');
           termEmpty.className = 'term-search-empty-term';
           termEmpty.setAttribute('role', 'status');
-          termEmpty.addEventListener('mousemove', function (e) {
-            var r = termEmpty.getBoundingClientRect();
-            termEmpty.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-            termEmpty.style.setProperty('--my', (e.clientY - r.top) + 'px');
-          }, { passive: true });
+
+          var win = document.createElement('div');
+          win.className = 'term-empty-window';
 
           var head = document.createElement('div');
-          head.className = 'term-search-empty-head';
+          head.className = 'term-empty-titlebar';
           head.innerHTML =
-            '<span class="empty-head-left">' +
-              '<span class="empty-chevron" aria-hidden="true">❯_</span>' +
-              '<span>grep_index</span>' +
-            '</span>' +
+            '<div class="empty-bar-left">' +
+              '<span class="empty-dots" aria-hidden="true">' +
+                '<span class="d-r"></span><span class="d-y"></span><span class="d-g"></span>' +
+              '</span>' +
+              '<span class="empty-tty">tty2 — grep_index — exit 1</span>' +
+            '</div>' +
             '<span class="empty-status-pill">' +
               '<span class="empty-pulse-dot" aria-hidden="true"></span>' +
-              '<span>0 matches</span>' +
+              '<span>0 MATCHES</span>' +
             '</span>';
 
-          var bodyEl = document.createElement('div');
-          bodyEl.className = 'term-search-empty-body';
+          var screenEl = document.createElement('div');
+          screenEl.className = 'term-empty-screen';
 
+          var heroEl = document.createElement('div');
+          heroEl.className = 'term-empty-hero';
+          var glitchEl = document.createElement('div');
+          glitchEl.className = 'term-empty-glitch';
+          glitchEl.setAttribute('data-text', '404');
+          glitchEl.setAttribute('aria-hidden', 'true');
+          glitchEl.textContent = '404';
+
+          var heroMeta = document.createElement('div');
+          heroMeta.className = 'term-empty-hero-meta';
           var msgLine = document.createElement('div');
           msgLine.className = 'term-search-empty-msg';
-          msgLine.appendChild(document.createTextNode('No matches found for "'));
+          msgLine.appendChild(document.createTextNode('No index hit for "'));
           var qSpan = document.createElement('span');
           qSpan.className = 'empty-query-val';
           qSpan.textContent = q;
           msgLine.appendChild(qSpan);
           msgLine.appendChild(document.createTextNode('"'));
-          var curSpan = document.createElement('span');
-          curSpan.className = 'empty-cursor';
-          curSpan.setAttribute('aria-hidden', 'true');
-          msgLine.appendChild(curSpan);
+          var hintSub = document.createElement('p');
+          hintSub.className = 'term-search-empty-hint';
+          hintSub.textContent = 'Full-text grep returned 0 matching write-ups, flashcards, or quizzes.';
+          heroMeta.appendChild(msgLine);
+          heroMeta.appendChild(hintSub);
 
-          var hintLine = document.createElement('p');
-          hintLine.className = 'term-search-empty-hint';
-          hintLine.textContent = '> Searched titles, descriptions, categories, tags, and full post content.';
+          heroEl.appendChild(glitchEl);
+          heroEl.appendChild(heroMeta);
+
+          var logBox = document.createElement('div');
+          logBox.className = 'term-empty-log-box';
+          logBox.innerHTML =
+            '<div class="e-log-line is-1"><span class="e-ts">[0.003s]</span><span class="e-lvl-sys">[GREP]</span><span class="e-msg">scanning ~/write-ups/, ~/flashcards/, ~/quizzes/</span></div>' +
+            '<div class="e-log-line is-2"><span class="e-ts">[0.017s]</span><span class="e-lvl-warn">[EXEC]</span><span class="e-msg empty-log-query"></span></div>' +
+            '<div class="e-log-line is-3"><span class="e-ts">[0.031s]</span><span class="e-lvl-err">[ERR ]</span><span class="e-msg is-err">exit status 1 — index exhausted without matches</span></div>' +
+            '<div class="e-log-line is-4"><span class="e-ts">[0.045s]</span><span class="e-lvl-ok">[HINT]</span><span class="e-msg is-ok">Reset search or jump to an indexed section below.</span></div>';
+          var logQueryEl = logBox.querySelector('.empty-log-query');
+          if (logQueryEl) logQueryEl.textContent = 'pattern="' + q.replace(/"/g, '') + '" -> 0 hits in titles, tags, categories, body';
+
+          var cliFooter = document.createElement('div');
+          cliFooter.className = 'term-empty-cli-footer';
+
+          var promptLine = document.createElement('div');
+          promptLine.className = 'term-empty-prompt-line';
+          promptLine.innerHTML =
+            '<span class="e-user">0xCyNj4X@CyberSec:~$</span>' +
+            '<span class="e-cmd-hint">edit search above, press [esc] clear, or pick a route</span>' +
+            '<span class="empty-cursor" aria-hidden="true"></span>';
 
           var suggRow = document.createElement('div');
           suggRow.className = 'term-search-empty-suggestions';
@@ -483,12 +515,16 @@
             suggRow.appendChild(catA);
           });
 
-          bodyEl.appendChild(msgLine);
-          bodyEl.appendChild(hintLine);
-          bodyEl.appendChild(suggRow);
+          cliFooter.appendChild(promptLine);
+          cliFooter.appendChild(suggRow);
 
-          termEmpty.appendChild(head);
-          termEmpty.appendChild(bodyEl);
+          screenEl.appendChild(heroEl);
+          screenEl.appendChild(logBox);
+          screenEl.appendChild(cliFooter);
+
+          win.appendChild(head);
+          win.appendChild(screenEl);
+          termEmpty.appendChild(win);
           results.appendChild(termEmpty);
           return;
         }
