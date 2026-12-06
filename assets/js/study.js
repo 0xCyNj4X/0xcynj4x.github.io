@@ -172,7 +172,6 @@
       var q = questions[state.idx];
       var pct = Math.round(((state.idx + 1) / questions.length) * 100);
       var pickMap = getPickSet(state.idx);
-      var pickedCount = Object.keys(pickMap).filter(function (k) { return pickMap[k]; }).length;
       var isRevealed = Boolean(state.revealed[state.idx]);
 
       root.innerHTML = '';
@@ -204,24 +203,25 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         var isPicked = Boolean(pickMap[i]);
+        var isOptRevealed = q.multiple ? isPicked : isRevealed;
         var classes = ['study-quiz-option'];
         if (q.multiple) classes.push('is-multi');
         if (isPicked) classes.push('is-picked');
-        if (isRevealed) {
+        if (isOptRevealed) {
           classes.push(opt.is_correct ? 'is-correct' : 'is-wrong');
         }
         btn.className = classes.join(' ');
-        btn.disabled = isRevealed;
+        btn.disabled = isOptRevealed;
 
         var markerHtml = q.multiple
           ? (isPicked ? '<i class="fas fa-check"></i>' : '')
           : escHtml(LETTERS[i] || String(i + 1));
 
-        var pickedBadge = (isRevealed && isPicked)
+        var pickedBadge = (isOptRevealed && isPicked)
           ? '<span class="study-opt-picked-tag">Selected</span>'
           : '';
 
-        var explanationHtml = (isRevealed && opt.explanation)
+        var explanationHtml = (isOptRevealed && opt.explanation)
           ? '<div class="study-opt-explanation">' + escHtml(opt.explanation) + '</div>'
           : '';
 
@@ -233,11 +233,12 @@
           '</div>';
 
         btn.addEventListener('click', function () {
-          if (state.revealed[state.idx]) return;
           if (q.multiple) {
-            pickMap[i] = !pickMap[i];
+            if (pickMap[i]) return;
+            pickMap[i] = true;
             render();
           } else {
+            if (state.revealed[state.idx]) return;
             state.picks[state.idx] = {};
             state.picks[state.idx][i] = true;
             state.revealed[state.idx] = true;
@@ -251,7 +252,7 @@
       box.appendChild(optsEl);
       root.appendChild(box);
 
-      /* Controls: Previous, optional Check Answer (for multi-select), Next */
+      /* Controls: Previous and Next (no Check button; answers evaluate immediately on click) */
       var controls = document.createElement('div');
       controls.className = 'study-controls';
 
@@ -267,21 +268,6 @@
         }
       });
       controls.appendChild(prevBtn);
-
-      if (q.multiple && !isRevealed) {
-        var checkBtn = document.createElement('button');
-        checkBtn.type = 'button';
-        checkBtn.className = 'study-btn study-btn-primary';
-        checkBtn.disabled = pickedCount === 0;
-        checkBtn.innerHTML = 'Check Answer';
-        checkBtn.addEventListener('click', function () {
-          if (pickedCount > 0) {
-            state.revealed[state.idx] = true;
-            render();
-          }
-        });
-        controls.appendChild(checkBtn);
-      }
 
       var nextBtn = document.createElement('button');
       nextBtn.type = 'button';

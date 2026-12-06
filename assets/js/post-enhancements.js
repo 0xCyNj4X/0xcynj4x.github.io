@@ -144,10 +144,14 @@
 
       /* Pass 4: Convert inline [tip]...[/tip], [warning]...[/warning], [note]...[/note] and standalone [!TIP/WARNING/NOTE] callouts */
       var CALLOUT_META = {
-        tip: { label: 'TIP', icon: 'fas fa-lightbulb' },
-        warning: { label: 'WARNING', icon: 'fas fa-triangle-exclamation' },
-        note: { label: 'NOTE', icon: 'fas fa-circle-info' }
+        tip: { label: 'Tip', icon: 'fas fa-lightbulb' },
+        warning: { label: 'Warning', icon: 'fas fa-triangle-exclamation' },
+        note: { label: 'Note', icon: 'fas fa-circle-info' }
       };
+
+      function buildCalloutIconHtml(meta) {
+        return '<span class="term-callout-icon" role="img" aria-label="' + meta.label + '"><i class="' + meta.icon + '" aria-hidden="true"></i></span>';
+      }
 
       content.querySelectorAll('p, li, td, th, blockquote').forEach(function (el) {
         if (!el.isConnected) return;
@@ -163,7 +167,7 @@
           var box = document.createElement('div');
           box.className = 'term-callout-block term-callout-' + kindB;
           box.innerHTML =
-            '<span class="term-callout-tag"><i class="' + metaB.icon + '" aria-hidden="true"></i> ' + metaB.label + '</span>' +
+            buildCalloutIconHtml(metaB) +
             '<div class="term-callout-text">' + bodyHtml + '</div>';
           el.replaceWith(box);
           return;
@@ -177,18 +181,19 @@
           node.parentNode.replaceChild(document.createTextNode('__CLTOKEN_' + idx + '__'), node);
         });
 
-        var htmlC = tmpC.innerHTML;
+        /* Unwrap accidental TipTap auto-links wrapping callout tags like <a href="...">[/warning]</a> */
+        var htmlC = tmpC.innerHTML.replace(/<a\b[^>]*>(\[\/?(?:tip|warning|note)\])<\/a>/gi, '$1');
         var replacedC = htmlC.replace(/\[(tip|warning|note)\]([\s\S]+?)\[\/\1\]/gi, function (_, kindRaw, innerHtml) {
           var kind = kindRaw.toLowerCase();
           var meta = CALLOUT_META[kind];
           if (!meta) return innerHtml;
           return '<span class="term-callout-inline term-callout-' + kind + '">' +
-            '<span class="term-callout-tag"><i class="' + meta.icon + '" aria-hidden="true"></i> ' + meta.label + '</span>' +
+            buildCalloutIconHtml(meta) +
             '<span class="term-callout-text">' + innerHtml + '</span>' +
           '</span>';
         });
 
-        if (replacedC !== htmlC) {
+        if (replacedC !== tmpC.innerHTML) {
           el.innerHTML = replacedC.replace(/__CLTOKEN_(\d+)__/g, function (_, n) { return savedC[parseInt(n, 10)]; });
         }
       });
@@ -523,7 +528,14 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    var colors = ['#4ade80', '#22c55e', '#86efac', '#22d3ee', '#facc15', '#f472b6', '#fb7185', '#f8fafc'];
+    var modeAttr = document.documentElement.getAttribute('data-mode') || document.documentElement.getAttribute('data-bs-theme');
+    var isLightTheme = modeAttr === 'light' || (!modeAttr && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+
+    /* Theme-aware high-contrast confetti palettes with crisp outlines for unmistakable visibility */
+    var colors = isLightTheme
+      ? ['#15803d', '#166534', '#047857', '#0369a1', '#b45309', '#be123c', '#4338ca', '#0f172a']
+      : ['#16a34a', '#15803d', '#4ade80', '#0d9488', '#0284c7', '#d97706', '#e11d48', '#7c3aed', '#111827'];
+    var strokeColor = isLightTheme ? 'rgba(15, 23, 42, 0.35)' : 'rgba(226, 232, 240, 0.42)';
     var particles = [];
 
     function spawnBurst(originX, originY, baseAngle, spread, count, powerScale) {
@@ -537,8 +549,8 @@
           y: originY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          w: isRibbon ? (4 + Math.random() * 4) : (7 + Math.random() * 6),
-          h: isRibbon ? (13 + Math.random() * 9) : (5 + Math.random() * 5),
+          w: isRibbon ? (5 + Math.random() * 4) : (8 + Math.random() * 6),
+          h: isRibbon ? (14 + Math.random() * 9) : (6 + Math.random() * 5),
           tilt: Math.random() * Math.PI * 2,
           tiltSpeed: (Math.random() - 0.5) * 0.28,
           flip: Math.random() * Math.PI * 2,
@@ -586,6 +598,9 @@
           ctx.scale(1, Math.max(0.22, Math.abs(Math.cos(p.flip))));
           ctx.fillStyle = p.color;
           ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = strokeColor;
+          ctx.strokeRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
           ctx.restore();
         }
       }
