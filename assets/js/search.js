@@ -398,10 +398,26 @@
           var termEmpty = document.createElement('div');
           termEmpty.className = 'term-search-empty-term';
           termEmpty.setAttribute('role', 'status');
+          termEmpty.addEventListener('mousemove', function (e) {
+            var r = termEmpty.getBoundingClientRect();
+            termEmpty.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            termEmpty.style.setProperty('--my', (e.clientY - r.top) + 'px');
+          }, { passive: true });
 
-          var badge = document.createElement('div');
-          badge.className = 'term-search-empty-badge';
-          badge.innerHTML = '<span class="empty-pulse-dot" aria-hidden="true"></span><span>[stderr :: exit 1]</span>';
+          var head = document.createElement('div');
+          head.className = 'term-search-empty-head';
+          head.innerHTML =
+            '<span class="empty-head-left">' +
+              '<span class="empty-chevron" aria-hidden="true">❯_</span>' +
+              '<span>grep_index</span>' +
+            '</span>' +
+            '<span class="empty-status-pill">' +
+              '<span class="empty-pulse-dot" aria-hidden="true"></span>' +
+              '<span>0 matches</span>' +
+            '</span>';
+
+          var bodyEl = document.createElement('div');
+          bodyEl.className = 'term-search-empty-body';
 
           var msgLine = document.createElement('div');
           msgLine.className = 'term-search-empty-msg';
@@ -418,11 +434,61 @@
 
           var hintLine = document.createElement('p');
           hintLine.className = 'term-search-empty-hint';
-          hintLine.textContent = 'Checked titles, descriptions, categories, tags, and post content.';
+          hintLine.textContent = '> Searched titles, descriptions, categories, tags, and full post content.';
 
-          termEmpty.appendChild(badge);
-          termEmpty.appendChild(msgLine);
-          termEmpty.appendChild(hintLine);
+          var suggRow = document.createElement('div');
+          suggRow.className = 'term-search-empty-suggestions';
+
+          var resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'term-search-sugg-chip is-primary';
+          resetBtn.innerHTML = '<i class="fas fa-rotate-left" aria-hidden="true"></i> Reset search';
+          resetBtn.addEventListener('click', function () {
+            clearSearch(true);
+          });
+          suggRow.appendChild(resetBtn);
+
+          var hasQuizzes = postsData.some(function (p) { return p.kind === 'quiz'; });
+          var hasFlashcards = postsData.some(function (p) { return p.kind === 'flashcard'; });
+          if (hasFlashcards) {
+            var fcLink = document.createElement('a');
+            fcLink.href = '/?type=flashcard';
+            fcLink.className = 'term-search-sugg-chip';
+            fcLink.innerHTML = '<i class="fas fa-layer-group" aria-hidden="true"></i><span>Flashcards</span>';
+            suggRow.appendChild(fcLink);
+          }
+          if (hasQuizzes) {
+            var qzLink = document.createElement('a');
+            qzLink.href = '/?type=quiz';
+            qzLink.className = 'term-search-sugg-chip';
+            qzLink.innerHTML = '<i class="fas fa-circle-question" aria-hidden="true"></i><span>Quizzes</span>';
+            suggRow.appendChild(qzLink);
+          }
+
+          var seenCats = {};
+          var siteJson = readJsonScript('sidebar-categories-data', { categories: [] });
+          var siteCats = (Array.isArray(siteJson.categories) ? siteJson.categories.slice() : []).sort(function (a, b) {
+            return (Number(b.count) || 0) - (Number(a.count) || 0);
+          });
+          siteCats.slice(0, 3).forEach(function (cat) {
+            if (!cat || !cat.name || !cat.url) return;
+            var key = String(cat.name).toLowerCase();
+            if (seenCats[key]) return;
+            seenCats[key] = true;
+            var catA = document.createElement('a');
+            catA.href = cat.url;
+            catA.className = 'term-search-sugg-chip';
+            catA.innerHTML = '<i class="far fa-folder fa-fw" aria-hidden="true"></i>';
+            catA.appendChild(document.createTextNode(cat.name));
+            suggRow.appendChild(catA);
+          });
+
+          bodyEl.appendChild(msgLine);
+          bodyEl.appendChild(hintLine);
+          bodyEl.appendChild(suggRow);
+
+          termEmpty.appendChild(head);
+          termEmpty.appendChild(bodyEl);
           results.appendChild(termEmpty);
           return;
         }
