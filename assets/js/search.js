@@ -386,83 +386,48 @@
         mobileMeta.appendChild(mLeft);
         mobileMeta.appendChild(mRight);
 
-        results.innerHTML = '';
-
         if (!scored.length) {
+          var existingEmpty = results.querySelector('.term-search-empty-term');
+          if (existingEmpty) {
+            var qNode = existingEmpty.querySelector('.empty-query-val');
+            if (qNode) qNode.textContent = q;
+            return;
+          }
+
+          results.innerHTML = '';
           var termEmpty = document.createElement('div');
           termEmpty.className = 'term-search-empty-term';
           termEmpty.setAttribute('role', 'status');
 
-          var hdr = document.createElement('div');
-          hdr.className = 'term-search-empty-bar';
-          var hdrLeft = document.createElement('span');
-          hdrLeft.className = 'term-search-empty-title';
-          hdrLeft.innerHTML =
-            '<span class="empty-dots" aria-hidden="true">' +
-              '<span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>' +
-            '</span>' +
-            '<span>bash — 0xCyNj4X@CyberSec</span>';
-          var hdrBadge = document.createElement('span');
-          hdrBadge.className = 'term-search-empty-status';
-          hdrBadge.textContent = '[EXIT 1 :: 0 MATCHES]';
-          hdr.appendChild(hdrLeft);
-          hdr.appendChild(hdrBadge);
+          var badge = document.createElement('div');
+          badge.className = 'term-search-empty-badge';
+          badge.innerHTML = '<span class="empty-pulse-dot" aria-hidden="true"></span><span>[stderr :: exit 1]</span>';
 
-          var termBody = document.createElement('div');
-          termBody.className = 'term-search-empty-body';
-
-          var cmdLine = document.createElement('div');
-          cmdLine.className = 'term-search-empty-cmd';
-          var promptSpan = document.createElement('span');
-          promptSpan.className = 'empty-user';
-          promptSpan.textContent = '0xCyNj4X@CyberSec:~$ ';
-          var execSpan = document.createElement('span');
-          execSpan.textContent = 'find ~/write-ups/ -iname "*' + q.replace(/"/g, '') + '*"';
+          var msgLine = document.createElement('div');
+          msgLine.className = 'term-search-empty-msg';
+          msgLine.appendChild(document.createTextNode('No matches found for "'));
+          var qSpan = document.createElement('span');
+          qSpan.className = 'empty-query-val';
+          qSpan.textContent = q;
+          msgLine.appendChild(qSpan);
+          msgLine.appendChild(document.createTextNode('"'));
           var curSpan = document.createElement('span');
           curSpan.className = 'empty-cursor';
           curSpan.setAttribute('aria-hidden', 'true');
-          cmdLine.appendChild(promptSpan);
-          cmdLine.appendChild(execSpan);
-          cmdLine.appendChild(curSpan);
+          msgLine.appendChild(curSpan);
 
-          var scanRow = document.createElement('div');
-          scanRow.className = 'term-search-empty-scan';
-          scanRow.innerHTML =
-            '<span>[scan]</span>' +
-            '<span class="empty-scan-track"><span class="empty-scan-bar"></span></span>' +
-            '<span>searching index...</span>';
+          var hintLine = document.createElement('p');
+          hintLine.className = 'term-search-empty-hint';
+          hintLine.textContent = 'Checked titles, descriptions, categories, tags, and post content.';
 
-          var errLine = document.createElement('div');
-          errLine.className = 'term-search-empty-err';
-          var errIcon = document.createElement('i');
-          errIcon.className = 'fas fa-triangle-exclamation';
-          errIcon.setAttribute('aria-hidden', 'true');
-          var errTxt = document.createElement('span');
-          errTxt.textContent = 'grep: "' + q + '" returned 0 matches across titles, categories, tags, or content.';
-          errLine.appendChild(errIcon);
-          errLine.appendChild(errTxt);
-
-          var actRow = document.createElement('div');
-          actRow.className = 'term-search-empty-actions';
-          var resetBtn = document.createElement('button');
-          resetBtn.type = 'button';
-          resetBtn.className = 'term-search-empty-btn';
-          resetBtn.innerHTML = '<i class="fas fa-rotate-left" aria-hidden="true"></i> [esc] clear query';
-          resetBtn.addEventListener('click', function () {
-            clearSearch(false);
-          });
-          actRow.appendChild(resetBtn);
-
-          termBody.appendChild(cmdLine);
-          termBody.appendChild(scanRow);
-          termBody.appendChild(errLine);
-          termBody.appendChild(actRow);
-
-          termEmpty.appendChild(hdr);
-          termEmpty.appendChild(termBody);
+          termEmpty.appendChild(badge);
+          termEmpty.appendChild(msgLine);
+          termEmpty.appendChild(hintLine);
           results.appendChild(termEmpty);
           return;
         }
+
+        results.innerHTML = '';
 
         var listWrap = document.createElement('div');
         listWrap.className = 'term-search-notes-list';
