@@ -96,29 +96,39 @@
     }
   } catch (e) {}
 
-  /* Fullscreen terminal boot splash: runs ONLY on initial non-reload visit to site root '/' */
+  /* Fullscreen terminal boot splash: shows ONCE per new visit / new tab on ANY URL, skipped on reload/internal navigation */
   (function initTerminalSplash() {
+    var TAB_MARKER = 'cynj4x_visited';
     var path = '/';
-    var query = '';
     try {
       path = window.location.pathname || '/';
-      query = window.location.search || '';
     } catch (e) {}
-
-    var isHomeRoot = (path === '/' || path === '/index.html') && !query;
-    if (!isHomeRoot) return;
 
     /* Skip on browser page reload (F5 / Ctrl+R / Cmd+R) */
     try {
       var navEntries = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
-      if (navEntries && navEntries.length && navEntries[0].type === 'reload') return;
-      if (window.performance && performance.navigation && performance.navigation.type === 1) return;
+      if (navEntries && navEntries.length && (navEntries[0].type === 'reload' || navEntries[0].type === 'back_forward')) {
+        window.name = TAB_MARKER;
+        return;
+      }
+      if (window.performance && performance.navigation && performance.navigation.type !== 0) {
+        window.name = TAB_MARKER;
+        return;
+      }
     } catch (e) {}
 
-    /* Skip when navigating back/home from another internal page of the same site */
+    /* Skip when already visited inside this browser tab or opened from another page of the same site */
     try {
-      if (document.referrer && new URL(document.referrer).origin === window.location.origin) return;
+      if (window.name === TAB_MARKER) return;
+      if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+        window.name = TAB_MARKER;
+        return;
+      }
+      window.name = TAB_MARKER;
     } catch (e) {}
+
+    var safePath = path.replace(/["<>]/g, '');
+    var targetLabel = (path === '/' || path === '/index.html') ? '~/write-ups/' : ('~' + safePath);
 
     var bootStart = Date.now();
     var dismissed = false;
@@ -142,7 +152,7 @@
           '<div class="term-splash-cmd">' +
             '<span class="cmd-user">0xCyNj4X@CyberSec</span>' +
             '<span class="cmd-sep">:~$</span>&nbsp;' +
-            '<span class="cmd-exec">./boot_writeups.sh --verify --mount-all</span>' +
+            '<span class="cmd-exec">./boot_writeups.sh --verify --target "' + targetLabel + '"</span>' +
             '<span class="term-splash-cursor" aria-hidden="true"></span>' +
           '</div>' +
           '<div class="term-splash-logs">' +
@@ -153,7 +163,7 @@
             '<div class="term-splash-line is-5"><span class="ok">[ OK ]</span> Indexing interactive flashcards &amp; multi-select triage quizzes...</div>' +
             '<div class="term-splash-line is-6"><span class="ok">[ OK ]</span> Building unified full-content search index...</div>' +
             '<div class="term-splash-line is-7"><span class="ok">[ OK ]</span> Arming spoiler shields, callouts &amp; stateless checklists...</div>' +
-            '<div class="term-splash-line is-8"><span class="ok">[ OK ]</span> Workspace initialized. Entering ~/write-ups/...</div>' +
+            '<div class="term-splash-line is-8"><span class="ok">[ OK ]</span> Workspace initialized. Opening ' + targetLabel + '...</div>' +
           '</div>' +
           '<div class="term-splash-progress-wrap">' +
             '<div class="term-splash-progress-meta"><span>Initializing interactive session</span><span>100%</span></div>' +
