@@ -199,11 +199,26 @@
       var optsEl = document.createElement('div');
       optsEl.className = 'study-quiz-options';
 
+      function isAllCorrectPicked() {
+        var hasCorrectOpt = q.options.some(function (o) { return Boolean(o.is_correct); });
+        if (!hasCorrectOpt) {
+          return Object.keys(pickMap).some(function (k) { return Boolean(pickMap[k]); });
+        }
+        return q.options.every(function (o, idx) {
+          return !o.is_correct || Boolean(pickMap[idx]);
+        });
+      }
+
+      if (q.multiple && !isRevealed && isAllCorrectPicked()) {
+        state.revealed[state.idx] = true;
+        isRevealed = true;
+      }
+
       q.options.forEach(function (opt, i) {
         var btn = document.createElement('button');
         btn.type = 'button';
         var isPicked = Boolean(pickMap[i]);
-        var isOptRevealed = q.multiple ? isPicked : isRevealed;
+        var isOptRevealed = isRevealed || (q.multiple && isPicked);
         var classes = ['study-quiz-option'];
         if (q.multiple) classes.push('is-multi');
         if (isPicked) classes.push('is-picked');
@@ -233,12 +248,15 @@
           '</div>';
 
         btn.addEventListener('click', function () {
+          if (state.revealed[state.idx]) return;
           if (q.multiple) {
             if (pickMap[i]) return;
             pickMap[i] = true;
+            if (isAllCorrectPicked()) {
+              state.revealed[state.idx] = true;
+            }
             render();
           } else {
-            if (state.revealed[state.idx]) return;
             state.picks[state.idx] = {};
             state.picks[state.idx][i] = true;
             state.revealed[state.idx] = true;
@@ -252,7 +270,7 @@
       box.appendChild(optsEl);
       root.appendChild(box);
 
-      /* Controls: Previous and Next (no Check button; answers evaluate immediately on click) */
+      /* Controls: Previous and Next (Next activates only after the complete answer is shown) */
       var controls = document.createElement('div');
       controls.className = 'study-controls';
 
@@ -272,7 +290,7 @@
       var nextBtn = document.createElement('button');
       nextBtn.type = 'button';
       nextBtn.className = 'study-btn';
-      nextBtn.disabled = state.idx >= questions.length - 1;
+      nextBtn.disabled = (state.idx >= questions.length - 1) || !isRevealed;
       nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
       nextBtn.addEventListener('click', function () {
         if (state.idx < questions.length - 1) {
